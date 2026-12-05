@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfsummen bei Kreditkarten – LernWiki</title>
+<style>
+  :root {
+    --text: #202122; --muted: #54595d; --link: #3366cc; --line: #a2a9b1; --line-hell: #eaecf0;
+    --flaeche: #f8f9fa; --rot: #d73333;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body { margin: 0; color: var(--text); background: #fff;
+    font-family: -apple-system, "Segoe UI", Roboto, Lato, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Kopfzeile */
+  .kopf { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 18px; }
+  .menue { width: 32px; height: 32px; display: grid; place-items: center; color: var(--text); }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .logo:hover { text-decoration: none; }
+  .wortmarke { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-size: 1.45rem; letter-spacing: .02em; line-height: 1; }
+  .wortmarke small { display: block; font-size: .58rem; letter-spacing: .04em; color: var(--muted); margin-top: 4px; }
+  .suche { flex: 1; max-width: 560px; display: flex; margin-left: 12px; }
+  .suche input { flex: 1; font: inherit; font-size: .95rem; padding: 7px 10px 7px 34px; border: 1px solid var(--line); border-right: 0;
+    border-radius: 2px 0 0 2px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%2354595d' stroke-width='2'/%3E%3Cpath d='M12.5 12.5 18 18' stroke='%2354595d' stroke-width='2'/%3E%3C/svg%3E") no-repeat 9px center; }
+  .suche button { font: inherit; font-size: .95rem; font-weight: 700; padding: 7px 14px; border: 1px solid var(--line); background: var(--flaeche);
+    color: var(--text); border-radius: 0 2px 2px 0; cursor: pointer; }
+  .werkzeuge { margin-left: auto; display: flex; gap: 18px; font-size: .88rem; }
+
+  /* Seitenaufbau */
+  .seite { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 190px 1fr; gap: 28px; }
+  nav.seitenleiste { padding-top: 26px; font-size: .88rem; }
+  nav.seitenleiste h3 { font-size: .8rem; font-weight: 700; color: var(--muted); margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line-hell); }
+  nav.seitenleiste h3:first-child { margin-top: 0; }
+  nav.seitenleiste ul { list-style: none; margin: 0; padding: 0; }
+  nav.seitenleiste li { padding: 4px 0; }
+
+  main { min-width: 0; padding-bottom: 40px; }
+  .titelzeile { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-top: 18px; }
+  h1 { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 2.1rem; line-height: 1.3; margin: 0 0 4px; }
+  .sprachen { margin-left: auto; margin-bottom: 8px; font-size: .88rem; font-weight: 700; color: var(--link); border: 1px solid var(--line); border-radius: 2px; padding: 5px 10px; white-space: nowrap; }
+
+  .reiter { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line-hell); font-size: .88rem; }
+  .reiter div { display: flex; gap: 2px; }
+  .reiter a { padding: 9px 9px 7px; border-bottom: 2px solid transparent; }
+  .reiter a.aktiv { color: var(--text); border-bottom-color: var(--text); }
+
+  .artikel { max-width: 980px; font-size: 1.1rem; line-height: 1.65; }
+  .herkunft { font-size: .85rem; color: var(--muted); margin: 10px 0 14px; }
+  .artikel p { margin: 0 0 .7em; }
+  h2 { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 1.55rem;
+    border-bottom: 1px solid var(--line); margin: 1.4em 0 .5em; padding-bottom: 2px; }
+  .artikel ul { margin: .3em 0 0 1.6em; padding: 0; }
+  .artikel li { margin-bottom: .15em; }
+  a.neu { color: var(--rot); }
+
+  figure.bild { margin: 1.2em auto 1.4em; width: fit-content; max-width: 100%; border: 1px solid #c8ccd1; background: var(--flaeche); padding: 4px; }
+  figure.bild img { display: block; width: 760px; max-width: 100%; height: auto; border: 1px solid #c8ccd1; background: #fff; }
+  figure.bild figcaption { font-size: .85rem; line-height: 1.45; padding: 6px 4px 3px; }
+
+  .hinweis { border: 1px solid var(--line); border-left: 4px solid #fc3; background: #fef6e7; padding: 10px 14px; margin: .2em 0 .9em; }
+
+  footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 30px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line-hell); }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) {
+    .seite { grid-template-columns: 1fr; }
+    nav.seitenleiste, .werkzeuge, .suche button, .sprachen { display: none; }
+    .kopf { gap: 10px; padding: 10px 12px; }
+    .seite { padding: 0 12px; }
+    .suche { min-width: 0; margin-left: 0; }
+    .suche input { min-width: 0; border-right: 1px solid var(--line); border-radius: 2px; }
+    .reiter { flex-wrap: wrap; }
+    h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <a class="menue" href="#" aria-label="Hauptmenü">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h18" stroke="currentColor" stroke-width="2"/></svg>
+  </a>
+  <a class="logo" href="index.html" aria-label="LernWiki Hauptseite">
+    <!-- eigenes Logo: aufgeschlagenes Buch -->
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+      <circle cx="23" cy="23" r="21.5" fill="#f8f9fa" stroke="#a2a9b1"/>
+      <path d="M10 15c5-2 9-1 13 2v16c-4-3-8-4-13-2z" fill="#fff" stroke="#54595d" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M36 15c-5-2-9-1-13 2v16c4-3 8-4 13-2z" fill="#fff" stroke="#54595d" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M13 19.5c3-1 5.5-.6 7.5.6M13 23.5c3-1 5.5-.6 7.5.6M33 19.5c-3-1-5.5-.6-7.5.6M33 23.5c-3-1-5.5-.6-7.5.6" stroke="#a2a9b1" stroke-width="1.2" fill="none"/>
+    </svg>
+    <span class="wortmarke">LernWiki<small>Das freie Lernlexikon</small></span>
+  </a>
+  <form class="suche" onsubmit="return false" role="search">
+    <input type="search" placeholder="LernWiki durchsuchen" aria-label="LernWiki durchsuchen">
+    <button type="submit">Suchen</button>
+  </form>
+  <div class="werkzeuge">
+    <a href="#">Hilfe</a>
+    <a href="#">Mitmachen</a>
+  </div>
+</header>
+
+<div class="seite">
+  <nav class="seitenleiste" aria-label="Navigation">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index.html">Hauptseite</a></li>
+      <li><a href="#">Themenportale</a></li>
+      <li><a href="#">Zufälliger Artikel</a></li>
+    </ul>
+    <h3>Mitmachen</h3>
+    <ul>
+      <li><a href="#">Artikel verbessern</a></li>
+      <li><a href="#">Neuen Artikel anlegen</a></li>
+      <li><a href="#">Letzte Änderungen</a></li>
+    </ul>
+    <h3>Werkzeuge</h3>
+    <ul>
+      <li><a href="#">Links auf diese Seite</a></li>
+      <li><a href="#">Druckversion</a></li>
+      <li><a href="#">Artikel zitieren</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="titelzeile">
+      <h1>Prüfsummen bei Kreditkarten</h1>
+      <a class="sprachen" href="#">3 Sprachen ▾</a>
+    </div>
+    <div class="reiter">
+      <div><a class="aktiv" href="#">Artikel</a><a href="#">Diskussion</a></div>
+      <div><a class="aktiv" href="#">Lesen</a><a href="#">Bearbeiten</a><a href="#">Versionsgeschichte</a></div>
+    </div>
+
+    <article class="artikel">
+      <div class="herkunft">aus LernWiki, dem freien Lernlexikon</div>
+
+      <p>Kreditkarten nutzen eine Prüfsumme, um Tippfehler und Zahlendreher bereits bei der Eingabe zu erkennen.</p>
+      <p>Bei dem verwendeten <a href="luhn.html"><b>Luhn-Verfahren</b></a> werden die einzelnen Ziffern in einem bestimmten Schema zusammengerechnet und eine Prüfziffer berechnet, die ans Ende angehängt wird.
+        Mit dieser Prüfziffer lässt sich bestimmen, ob die Zahlen vorne korrekt sind.</p>
+      <p class="hinweis"><b>Achtung!</b> Prüfverfahren erkennen unter Umständen nicht alle Zahlendreher.</p>
+
+      <figure class="bild">
+        <a href="pruefziffer_kreditkarte.png" target="_blank" rel="noopener">
+          <img src="pruefziffer_kreditkarte.png" width="1600" height="1130"
+               alt="Beispiel-Kreditkarte mit der Nummer 5232 2702 5678 9015. Die ersten 15 Ziffern sind mit einer Klammer markiert, die letzte Ziffer 5 ist eingerahmt: Die Prüfziffer wird berechnet und hinten angehängt.">
+        </a>
+        <figcaption>Aufbau einer Kartennummer (Beispiel): Aus den ersten 15 Ziffern wird die Prüfziffer berechnet.</figcaption>
+      </figure>
+
+      <h2 id="weitere-verfahren">Weitere Verfahren</h2>
+      <p>Neben dem Luhn-Verfahren gibt es auch noch folgende Verfahren:</p>
+      <ul>
+        <li><a href="ean.html">EAN-Verfahren</a> (beim Strichcode an der Kasse)</li>
+        <li><a href="modulo11.html">Modulo-11-Verfahren</a> (bei der ISBN-10)</li>
+      </ul>
+    </article>
+  </main>
+</div>
+
+<footer>
+  <p>Diese Seite wurde zuletzt am 30. November 2026 um 21:14 Uhr bearbeitet.</p>
+  <p>Fiktive Unterrichtsseite für die Lehrprobe „Prüfziffernverfahren“ (LF11a). Kein Wikipedia-Artikel; Bank und Name auf der Karte sind frei erfunden.</p>
+</footer>
+
+<script>
+  // Links ohne Ziel bleiben im Unterricht folgenlos
+  document.querySelectorAll('a[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

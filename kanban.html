@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team-Board · Ticket #2026-1163 · GipfelGlück GmbH</title>
+<style>
+  :root {
+    --navy: #1F3864; --navy-2: #2E4A80; --bg: #E9EEF5; --card: #FFFFFF; --line: #C9D1DD; --line-hell: #E3E8EF;
+    --ink: #1F2A44; --muted: #6B7385; --orange: #C55A11; --orange-bg: #FDF0E6;
+    --blau: #2E5AAC; --blau-bg: #E8EFFB; --green: #2E7D4F; --green-bg: #E6F4EC; --gold: #D9A400; --gold-bg: #FFF7DB;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 16px; }
+  header.leiste { background: var(--navy); color: #fff; padding: 12px 24px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  header.leiste b { font-size: 16px; }
+  header.leiste .team { font-size: 20px; font-weight: 700; }
+  header.leiste a { color: #fff; opacity: .9; font-size: 15px; }
+  header.leiste .rechts { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .knopf-hell { font: inherit; font-size: 14px; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .knopf-hell:hover { background: rgba(255,255,255,.12); }
+
+  main { padding: 20px 24px 40px; }
+  .intro { max-width: 1400px; margin: 0 auto 16px; color: var(--muted); font-size: 15px; }
+  .board { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .spalte { background: #DDE4EE; border-radius: 10px; padding: 12px; min-height: 300px; }
+  .spalte h2 { margin: 2px 4px 12px; font-size: 18px; color: var(--navy); display: flex; justify-content: space-between; }
+  .spalte h2 span { color: var(--muted); font-weight: 400; font-size: 15px; }
+  .spalte.drop { outline: 3px dashed var(--navy-2); outline-offset: -3px; }
+
+  .karte { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(31,56,100,.08); }
+  .karte[draggable="true"] { cursor: grab; }
+  .karte .kopf { padding: 12px 14px 10px; display: flex; gap: 10px; align-items: flex-start; }
+  .karte .nr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .karte h3 { margin: 3px 0 4px; font-size: 17px; }
+  .karte .auftrag { margin: 0; font-size: 15px; line-height: 1.45; }
+  .karte .inhalt { padding: 0 14px 12px 54px; }
+  .karte.zu .inhalt { display: none; }
+  .karte .auf { font: inherit; font-size: 13px; color: var(--blau); background: none; border: 0; cursor: pointer; padding: 0; margin-left: auto; white-space: nowrap; }
+  .karte.gesperrt { opacity: .62; }
+  .karte.gesperrt .sperre { display: block; }
+  .sperre { display: none; margin: 0 14px 12px 54px; font-size: 14px; color: var(--muted); background: #F1F3F7; border-radius: 6px; padding: 8px 10px; }
+  .karte.sprint { border: 2px solid var(--gold); background: var(--gold-bg); }
+  .karte.sprint .nr { background: var(--gold); }
+  .karte.fertig { border-left: 5px solid var(--green); }
+  .karte.fertig .nr { background: var(--green); }
+  .label { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 1px 7px; margin-right: 6px; vertical-align: 2px; }
+  .label.ta { background: var(--blau-bg); color: var(--blau); }
+  .label.sp { background: var(--gold); color: #fff; }
+
+  .abschnitt { font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+  .dod label { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin: 4px 0; cursor: pointer; line-height: 1.35; }
+  .dod input { margin-top: 3px; width: 17px; height: 17px; flex: none; }
+  .feld { display: grid; grid-template-columns: 1fr; gap: 3px; margin: 6px 0 8px; font-size: 14px; }
+  .feld input, .feld textarea, .feld select, table.tt input, table.tt select { font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; color: var(--ink); }
+  .feld textarea { min-height: 60px; resize: vertical; }
+  .feld input:focus, .feld textarea:focus, table.tt input:focus { outline: 2px solid var(--navy-2); outline-offset: -1px; }
+  .feld.klein input { max-width: 140px; }
+  .feld[hidden] { display: none; }
+  table.tt { border-collapse: collapse; width: 100%; font-size: 14px; margin: 4px 0 8px; }
+  table.tt th { text-align: left; background: #EEF2F8; padding: 5px 6px; font-weight: 600; border: 1px solid var(--line-hell); }
+  table.tt td { border: 1px solid var(--line-hell); padding: 4px 6px; }
+  table.tt td.mono { font-family: Consolas, "Courier New", monospace; }
+  table.tt input { width: 64px; text-align: center; padding: 4px; }
+  table.tt select { padding: 4px; }
+  .hinweis { font-size: 14px; background: var(--blau-bg); border-radius: 6px; padding: 8px 10px; margin: 8px 0; line-height: 1.45; }
+  .hinweis.rolle { background: var(--orange-bg); }
+
+  /* Tipps: grau = gesperrt, blau = jetzt öffenbar, orange = genutzt */
+  .tipp { border: 1px solid var(--line); border-left-width: 5px; border-radius: 6px; margin: 6px 0; background: #fff; }
+  .tipp .tkopf { display: flex; gap: 8px; align-items: center; width: 100%; font: inherit; text-align: left; border: 0; background: none; cursor: pointer; padding: 7px 10px; font-size: 14px; font-weight: 600; }
+  .tipp .tkopf .zustand { margin-left: auto; font-weight: 400; font-size: 12.5px; white-space: nowrap; }
+  .tipp.frei { border-color: #B9CBEA; border-left-color: var(--blau); background: var(--blau-bg); }
+  .tipp.frei .tkopf { color: var(--blau); }
+  .tipp.genutzt { border-color: #EBC7A8; border-left-color: var(--orange); background: var(--orange-bg); }
+  .tipp.genutzt .tkopf { color: var(--orange); }
+  .tipp.zu-gesperrt { border-color: var(--line-hell); border-left-color: #B8C2D1; background: #F3F5F8; }
+  .tipp.zu-gesperrt .tkopf { color: #8A93A5; cursor: not-allowed; }
+  .tipp.offen .tkopf { border-bottom: 1px solid rgba(0,0,0,.07); }
+  .tipp .tinhalt { padding: 8px 12px; font-size: 14px; line-height: 1.5; background: #fff; border-radius: 0 0 6px 0; }
+  .tipp ul { margin: 4px 0; padding-left: 20px; }
+  .tipp form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tipp form input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 11em; }
+  .tipp form button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .tipp .meldung { color: #B3261E; font-size: 13px; }
+  .tippzaehler { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 10px; padding: 1px 8px; margin-top: 4px; background: #EEF1F5; color: var(--muted); }
+  .tippzaehler.an { background: var(--orange-bg); color: var(--orange); border: 1px solid #EBC7A8; }
+  pre.code { background: #F3F5F8; border: 1px solid var(--line-hell); border-radius: 4px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.4; overflow-x: auto; margin: 6px 0; }
+  code { font-family: Consolas, "Courier New", monospace; background: #F3F5F8; border-radius: 3px; padding: 0 3px; font-size: .95em; }
+  table.loes { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+  table.loes th, table.loes td { border: 1px solid var(--line); padding: 3px 7px; text-align: center; }
+  table.loes th { background: #EEF2F8; }
+
+  .review { margin: 10px 0 4px; padding: 10px; border: 1px dashed var(--orange); border-radius: 8px; background: var(--orange-bg); font-size: 14px; }
+  .review button { font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 6px; padding: 7px 12px; background: var(--orange); color: #fff; cursor: pointer; margin-top: 6px; }
+  .review.ok { border-style: solid; border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 600; }
+
+  .loesung { margin-top: 8px; border-top: 1px solid var(--line-hell); padding-top: 8px; }
+  .loesung form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .loesung input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 11em; }
+  .loesung button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .loesung .meldung { color: #B3261E; font-size: 13px; }
+  .loesung .text { display: none; background: var(--green-bg); border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 14px; line-height: 1.5; }
+  .loesung.offen form { display: none; }
+  .loesung.offen .text { display: block; }
+
+  .aktion { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .aktion button { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 7px; padding: 8px 14px; cursor: pointer; background: var(--green); color: #fff; }
+  .aktion button:disabled { background: #B8C2D1; cursor: not-allowed; }
+  .aktion button.zurueck { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 400; }
+  .aktion .fehlt { font-size: 13px; color: var(--muted); }
+
+  /* Pop-up */
+  .modal { position: fixed; inset: 0; background: rgba(20,30,55,.55); display: none; place-items: center; z-index: 30; }
+  .modal.offen { display: grid; }
+  .modal .box { background: #fff; border-radius: 14px; padding: 30px 36px; max-width: 520px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); border-top: 8px solid var(--gold); }
+  .modal .box .gross { font-size: 46px; }
+  .modal .box h2 { margin: 8px 0 10px; color: var(--navy); font-size: 24px; }
+  .modal .box p { font-size: 16px; line-height: 1.5; margin: 0 0 18px; }
+  .modal .box button { font: inherit; font-size: 17px; font-weight: 700; border: 0; border-radius: 8px; padding: 11px 24px; background: var(--gold); color: #fff; cursor: pointer; }
+
+  /* Teamauswahl */
+  .auswahl { max-width: 760px; margin: 30px auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; }
+  .auswahl h1 { margin: 0 0 12px; color: var(--navy); font-size: 24px; }
+  .auswahl .raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .auswahl a { display: block; text-align: center; padding: 14px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 700; background: #F7F9FC; }
+  .auswahl a:hover { border-color: var(--navy); }
+
+  /* Verwaltung */
+  #zahnrad { position: fixed; right: 14px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 24px; opacity: .35; cursor: pointer; }
+  #zahnrad:hover, #zahnrad:focus { opacity: 1; background: #fff; }
+  #verwaltung { position: fixed; right: 14px; bottom: 62px; width: 360px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; box-shadow: 0 6px 24px rgba(31,56,100,.18); display: none; font-size: 14px; z-index: 20; }
+  #verwaltung.offen { display: block; }
+  #verwaltung h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
+  #verwaltung button { font: inherit; width: 100%; text-align: left; border: 1px solid var(--line); background: #F7F9FC; border-radius: 6px; padding: 8px 10px; cursor: pointer; margin-bottom: 6px; }
+  .kopiert { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 15px; display: none; z-index: 40; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } .auswahl .raster { grid-template-columns: 1fr 1fr; } .karte .inhalt, .sperre { padding-left: 14px; margin-left: 14px; } }
+</style>
+</head>
+<body>
+<header class="leiste">
+  <b>GipfelGlück GmbH · Team-Board</b>
+  <span class="team" id="teamname">Team wählen</span>
+  <span id="unterticket"></span>
+  <span class="rechts">
+    <a id="link-wiki" target="_blank" rel="noopener">LernWiki</a>
+    <a href="index.html" target="_blank" rel="noopener">Ticket #2026-1163</a>
+    <button class="knopf-hell" id="btn-kopieren" type="button">Ergebnisse kopieren</button>
+  </span>
+</header>
+
+<main id="main"></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titel">
+  <div class="box">
+    <div class="gross" aria-hidden="true">🏔️</div>
+    <h2 id="modal-titel">Gratulation, Sie haben sich die Sprinteraufgaben freigeschaltet!</h2>
+    <p>Alle vier Karten sind erledigt. In „To do“ wartet jetzt die erste Sprinteraufgabe auf Sie. Jede erledigte Sprinteraufgabe schaltet die nächste frei.</p>
+    <button type="button" id="modal-ok">Los geht’s</button>
+  </div>
+</div>
+<div class="kopiert" id="kopiert">Ergebnisse in die Zwischenablage kopiert</div>
+
+<button id="zahnrad" title="Verwaltung" aria-label="Verwaltung öffnen">⚙</button>
+<div id="verwaltung" role="dialog" aria-label="Verwaltung">
+  <h3>Verwaltung (nur Lehrkraft)</h3>
+  <button type="button" id="v-reset">Dieses Board zurücksetzen</button>
+  <button type="button" id="v-alle">Alle sechs Boards in diesem Browser zurücksetzen</button>
+  <div style="color:var(--muted);font-size:13px;margin-top:6px">Eingaben werden nur in diesem Browser gespeichert.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Das LernWiki liegt im Unterordner wiki/ dieser Webseite. Nur falls es woanders liegt: Adresse hier eintragen (mit / am Ende).
+  var LERNWIKI = "";
+  // Passwort für die Lösungen der Sprinteraufgaben (Groß-/Kleinschreibung egal)
+  var LOESUNGS_PASSWORT = "steinbock";
+  // Passwort für den Tipp „Code-Lückentext“ (alle Teams; „Edelweiss“ wird ebenfalls angenommen)
+  var LUECKENTEXT_PASSWORT = "edelweiß";
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function code(s) { return '<pre class="code">' + esc(s) + "</pre>"; }
+  function c(s) { return "<code>" + esc(s) + "</code>"; }
+  function liste(a) { return "<ul>" + a.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
+
+  // ---------- Teams ----------
+  var TEAMS = {
+    ean1: { v: "ean", name: "EAN-1" }, ean2: { v: "ean", name: "EAN-2" },
+    mod1: { v: "mod", name: "MOD-1" }, mod2: { v: "mod", name: "MOD-2" },
+    luhn1: { v: "luhn", name: "LUHN-1" }, luhn2: { v: "luhn", name: "LUHN-2" }
+  };
+
+  // ---------- Tipps (Inhalt wie LernWiki / Infotheke) ----------
+  var TIPP0 = "<p>So rechnen Sie mit den Ziffern eines Strings, hier am Beispiel der Quersumme:</p>" + code(
+    'String nummer = "4711";\nint summe = 0;\nfor (int i = 0; i < nummer.length(); i++) {\n    char zeichen = nummer.charAt(i);   // \'4\', \'7\', \'1\', \'1\'\n    int ziffer = zeichen - \'0\';        // 4, 7, 1, 1\n    summe = summe + ziffer;\n}\nSystem.out.println(summe);             // 13\n\nchar zeichen3 = (char) (\'0\' + 3);      // Zahl 3 -> Zeichen \'3\'') +
+    liste(["Ohne " + c("- '0'") + " kommt 205 heraus: Java addiert dann die Zeichencodes.",
+           c("charAt") + " zählt ab 0: Die 1. Stelle ist " + c("charAt(0)") + ".",
+           "Übertragen Sie das Muster: Multiplizieren Sie die Ziffern vorher mit ihrem Gewicht."]);
+  var LUECKE = "<p>Tippen Sie den Code in Ihre Klasse ab und füllen Sie die Lücken ____ aus.</p>";
+  // Werkzeugkasten (früher Abschnitt „Umsetzung in Java“ im LernWiki) – Nachschlagewissen, zählt nicht als Tipp
+  var WERKZEUG = "<p>Die Kundennummer ist ein String. Jede Stelle ist ein Zeichen (" + c("char") + "), keine Zahl. Java speichert Zeichen als Zahlencode: " + c("'7'") + " hat den Code 55, " + c("'0'") + " den Code 48. Weil die Ziffern-Codes direkt hintereinander liegen, ergibt die Differenz zu " + c("'0'") + " genau den Zahlenwert.</p>" +
+    '<table class="loes"><tr><th>Zeichen</th>' + "0123456789".split("").map(function (z) { return "<td>'" + z + "'</td>"; }).join("") + "</tr><tr><th>Code</th>" + "0123456789".split("").map(function (z) { return "<td>" + (48 + +z) + "</td>"; }).join("") + "</tr></table>" +
+    '<table class="loes" style="text-align:left"><tr><th>Was?</th><th>Java</th><th>Ergebnis</th></tr>' +
+    "<tr><td>Zeichen an Stelle i (Zählung ab 0)</td><td>" + c("nummer.charAt(i)") + "</td><td>" + c("'7'") + "</td></tr>" +
+    "<tr><td>Ziffernzeichen → Zahl</td><td>" + c("nummer.charAt(i) - '0'") + "</td><td>7 (55 − 48)</td></tr>" +
+    "<tr><td>Zahl → Ziffernzeichen (für die Prüfziffer)</td><td>" + c("(char) ('0' + 7)") + "</td><td>" + c("'7'") + "</td></tr>" +
+    "<tr><td>Anzahl der Stellen</td><td>" + c("nummer.length()") + "</td><td>10</td></tr>" +
+    "<tr><td>Rest bei der Division (Modulo)</td><td>" + c("95 % 10") + " · " + c("95 % 11") + "</td><td>5 · 7</td></tr></table>" +
+    "<p><b>Achtung:</b> Ohne " + c("- '0'") + " rechnet Java mit den Codes. Aus " + c('"4711"') + " würde dann nicht 4 + 7 + 1 + 1 = 13, sondern 52 + 55 + 49 + 49 = 205.</p>";
+
+  var V = {
+    ean: {
+      name: "EAN-Verfahren", wiki: "ean.html", klasse: "EanVerfahren", starter: "M4a", ordner: "M4a_Starter_EAN", unterticket: "EAN",
+      rechnen: liste(["Gewichte von rechts: Prüfziffer 1, davor 3, dann 1, 3, … Von links gelesen: 3, 1, 3, 1, 3, 1, 3, 1, 3.",
+                      "Prüfziffer = (10 − Summe mod 10) mod 10. Ist die Summe schon durch 10 teilbar, ist die Prüfziffer 0."]),
+      tipp1: liste([c("summe = 0"), "Schleife über die 9 Nutzziffern (i = 0 bis 8)", "Ziffer als Zahl: " + c("nutzziffern.charAt(i) - '0'"),
+                    "gerader Index (" + c("i % 2 == 0") + "): 3 × Ziffer, sonst 1 × Ziffer, zur Summe addieren",
+                    "Prüfziffer = " + c("(10 - summe % 10) % 10") + ", als Zeichen: " + c("(char) ('0' + pruefziffer)")]),
+      tipp2: LUECKE + code("public char berechnePruefziffer(String nutzziffern) {\n    int summe = 0;\n    for (int i = 0; i < ____; i++) {\n        int ziffer = nutzziffern.charAt(i) - ____;\n        if (i % 2 == ____) {\n            summe = summe + ____ * ziffer;\n        } else {\n            summe = summe + ziffer;\n        }\n    }\n    int pruefziffer = (10 - summe % ____) % 10;\n    return (char) ('0' + ____);\n}"),
+      analyse: liste(["Zwei benachbarte Stellen haben die Gewichte 3 und 1.", "Vertauschen Sie die Ziffern a und b: Vorher zählt 3 · a + b, nachher a + 3 · b.",
+                      "Die Summe ändert sich also um 2 · (a − b). Für welche Ziffern ist 2 · (a − b) durch 10 teilbar?"]),
+      rolle: "<b>Diskussion „Modulo 11 oder Luhn?“:</b> Ihr Verfahren scheidet aus. Sie moderieren: Ein Gruppenmitglied leitet die Diskussion und achtet darauf, dass beide Seiten zu Wort kommen; das andere fasst am Ende die Entscheidung für die Ticket-Antwort zusammen.",
+      sprintC: "Ihr Verfahren übersieht Zahlendreher, bei denen die beiden Ziffern genau 5 auseinanderliegen (z. B. 8 und 3). Finden Sie heraus, warum."
+    },
+    mod: {
+      name: "Modulo-11-Verfahren", wiki: "modulo11.html", klasse: "Modulo11Verfahren", starter: "M4b", ordner: "M4b_Starter_Modulo11", unterticket: "MOD11",
+      rechnen: liste(["Gewichte von links: 10, 9, 8, 7, 6, 5, 4, 3, 2.", "Prüfziffer = (11 − Summe mod 11) mod 11.",
+                      "Ergibt sich 10, schreiben Sie als Prüfziffer X."]),
+      tipp1: liste([c("summe = 0"), "Schleife über die 9 Nutzziffern (i = 0 bis 8), Gewicht = " + c("10 - i"),
+                    "Prüfziffer = " + c("(11 - summe % 11) % 11"), "Ist die Prüfziffer 10, " + c("'X'") + " zurückgeben, sonst " + c("(char) ('0' + pruefziffer)")]),
+      tipp2: LUECKE + code("public char berechnePruefziffer(String nutzziffern) {\n    int summe = 0;\n    for (int i = 0; i < 9; i++) {\n        int ziffer = nutzziffern.charAt(i) - '0';\n        summe = summe + ziffer * (____ - i);\n    }\n    int pruefziffer = (11 - summe % ____) % 11;\n    if (pruefziffer == ____) {\n        return '____';\n    }\n    return (char) ('0' + pruefziffer);\n}"),
+      analyse: liste(["Zwei benachbarte Stellen haben die Gewichte w und w − 1 (z. B. 7 und 6).", "Vertauschen Sie die Ziffern a und b: Die Summe ändert sich um genau a − b.",
+                      "a − b liegt zwischen −10 und 10, ist aber nie 0. Kann die neue Summe trotzdem durch 11 teilbar sein?"]),
+      rolle: "<b>Diskussion „Modulo 11 oder Luhn?“:</b> Sie vertreten das Modulo-11-Verfahren – auch wenn Sie selbst anders denken: Es erkennt 100 % der Zahlendreher.",
+      sprintC: "Ihr Verfahren erkennt jeden Zahlendreher, EAN und Luhn nicht. Finden Sie heraus, warum EAN den Abstand 5 und Luhn den Dreher 0 ↔ 9 übersieht. Wählen Sie dazu EAN oder Luhn."
+    },
+    luhn: {
+      name: "Luhn-Verfahren", wiki: "luhn.html", klasse: "LuhnVerfahren", starter: "M4c", ordner: "M4c_Starter_Luhn", unterticket: "LUHN",
+      rechnen: liste(["Hängen Sie an die 9 Nutzziffern eine 0 als Platzhalter an.", "Von rechts: Platzhalter nicht verdoppeln, die Ziffer links daneben verdoppeln, dann abwechselnd.",
+                      "Verdoppelter Wert über 9: 9 abziehen. Prüfziffer = (10 − Summe mod 10) mod 10."]),
+      tipp1: liste(["Tipp: Schreiben Sie eine Hilfsmethode " + c("luhnSumme(String ziffern)") + ", die " + c("berechnePruefziffer()") + " nutzt.",
+                    "Schleife von rechts: " + c("for (int i = ziffern.length() - 1; i >= 0; i--)"),
+                    c("boolean verdoppeln") + " beginnt mit " + c("false") + " und wird nach jeder Ziffer umgeschaltet: " + c("verdoppeln = !verdoppeln"),
+                    "verdoppelte Werte größer als 9: 9 abziehen", c("berechnePruefziffer()") + ": " + c('luhnSumme(nutzziffern + "0")') + ", dann " + c("(10 - summe % 10) % 10")]),
+      tipp2: LUECKE + code("private int luhnSumme(String ziffern) {\n    int summe = 0;\n    boolean verdoppeln = ____;          // ganz rechts: nicht verdoppeln\n    for (int i = ziffern.length() - 1; i >= ____; i--) {\n        int ziffer = ziffern.charAt(i) - '0';\n        if (verdoppeln) {\n            ziffer = ziffer * ____;\n            if (ziffer > 9) {\n                ziffer = ziffer - ____;\n            }\n        }\n        summe = summe + ziffer;\n        verdoppeln = ____;\n    }\n    return summe;\n}\n\npublic char berechnePruefziffer(String nutzziffern) {\n    int summe = luhnSumme(nutzziffern + \"____\");\n    int pruefziffer = (10 - summe % 10) % 10;\n    return (char) ('0' + pruefziffer);\n}"),
+      analyse: liste(["Von zwei benachbarten Stellen wird genau eine verdoppelt (über 9: −9).", "Rechnen Sie für das Paar 0 und 9 beide Reihenfolgen aus: 0 verdoppelt + 9 und 9 verdoppelt (−9) + 0.",
+                      "Rechnen Sie dasselbe für 1 und 6. Was ist der Unterschied?"]),
+      rolle: "<b>Diskussion „Modulo 11 oder Luhn?“:</b> Sie vertreten das Luhn-Verfahren – auch wenn Sie selbst anders denken: Es kommt mit reinen Ziffern aus.",
+      sprintC: "Ihr Verfahren übersieht nur den Zahlendreher 0 ↔ 9. Finden Sie heraus, warum."
+    }
+  };
+
+  // Stufe je Tipp: Tipps mit { frei: true } stehen außerhalb der Reihenfolge (Stufe -1)
+  function stufen(tipps) { var n = 0; return tipps.map(function (t) { if (t[2] && t[2].frei) return -1; if (t[2] && t[2].stufe !== undefined) return t[2].stufe; return n++; }); }
+  var SATZ3 = liste(["„Unser Verfahren erkennt … % der Einzelfehler und … % der Zahlendreher.“",
+                     "„Nicht erkannt werden Zahlendreher, bei denen die beiden Ziffern …“",
+                     "„Das liegt daran, dass sich die Summe bei einem Dreher um … ändert. Die Prüfziffer bleibt gleich, wenn …“",
+                     "„Die Fehllieferung (21 16 38 → 21 61 38) hätte unser Verfahren erkannt / nicht erkannt, weil …“"]);
+  var SATZ4 = liste(["„Wir stellen das …-Verfahren vor. Die Prüfziffer berechnet man so: …“",
+                     "„Diese Zeile im Code entspricht im Rechenraster …“",
+                     "„Unsere Messung zeigt: … Das bedeutet für Herrn Berchtold: …“"]);
+
+  // ---------- Lösungen der Sprinteraufgaben (M7) ----------
+  var LOES_C =
+    "<b>EAN:</b>" +
+    '<table class="loes"><tr><th>a</th><th>b</th><th>vorher</th><th>nachher</th><th>Änderung</th><th>erkannt?</th></tr>' +
+    "<tr><td>8</td><td>3</td><td>27</td><td>17</td><td>−10</td><td>nein</td></tr><tr><td>7</td><td>2</td><td>23</td><td>13</td><td>−10</td><td>nein</td></tr>" +
+    "<tr><td>4</td><td>1</td><td>13</td><td>7</td><td>−6</td><td>ja</td></tr><tr><td>9</td><td>2</td><td>29</td><td>15</td><td>−14</td><td>ja</td></tr></table>" +
+    liste(["Änderung = (3b + a) − (3a + b) = 2 · (b − a): immer das Doppelte des Abstands.", "Die Prüfziffer bleibt gleich, wenn sich die Summe um ein Vielfaches von 10 ändert.",
+           "2 · (b − a) ist nur beim Abstand 5 ein Vielfaches von 10. Kurz: Weil 2 · 5 = 10 ist, „schluckt“ Modulo 10 genau den Abstand 5."]) +
+    "<b>Luhn:</b>" +
+    '<table class="loes"><tr><th>Ziffer</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>' +
+    "<tr><th>verdoppelt</th><td>0</td><td>2</td><td>4</td><td>6</td><td>8</td><td>1</td><td>3</td><td>5</td><td>7</td><td>9</td></tr>" +
+    "<tr><th>Plus durchs Verdoppeln</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td><td>0</td></tr></table>" +
+    liste(["Bei einem Dreher ändert sich die Summe um die Differenz der beiden Werte „Plus durchs Verdoppeln“. 3 ↔ 4: 3 − 4 = −1, erkannt. 0 ↔ 9: 0 − 0 = 0, nicht erkannt.",
+           "Nur 0 und 9 haben dasselbe Plus durchs Verdoppeln (0). Alle anderen Werte sind verschieden; ihre Differenz ist nie ein Vielfaches von 10.",
+           "Modulo 11 zum Vergleich: Die Änderung ist ±(a − b), höchstens 9 – nie ein Vielfaches von 11, deshalb rutscht kein Dreher durch."]);
+  var LOES_A =
+    '<table class="loes"><tr><th>Verfahren</th><th>Quote</th><th>Erklärung</th></tr>' +
+    '<tr><td>Modulo 11</td><td>100,0 %</td><td style="text-align:left">Die Stellen i und i + 2 haben verschiedene Gewichte (z. B. 10 und 8). Weil 11 eine Primzahl ist, fällt jede Vertauschung auf.</td></tr>' +
+    '<tr><td>EAN</td><td>0,0 %</td><td style="text-align:left">Die Stellen i und i + 2 haben dasselbe Gewicht (3 und 3 bzw. 1 und 1). Die Summe bleibt gleich.</td></tr>' +
+    '<tr><td>Luhn</td><td>0,0 %</td><td style="text-align:left">Die Stellen i und i + 2 werden beide verdoppelt oder beide nicht. Die Summe bleibt gleich.</td></tr></table>' +
+    code("static int[] messeSprungvertauschungen(String kundennummer) {\n    int erkannt = 0, gesamt = 0;\n    char[] z = kundennummer.toCharArray();\n    for (int i = 0; i + 2 < z.length; i++) {\n        if (z[i] == z[i + 2]) continue;\n        char h = z[i]; z[i] = z[i + 2]; z[i + 2] = h;\n        gesamt++;\n        if (!VERFAHREN.istGueltig(new String(z))) erkannt++;\n        h = z[i]; z[i] = z[i + 2]; z[i + 2] = h;\n    }\n    return new int[] { erkannt, gesamt };\n}");
+  var LOES_B = "<b>Teil 1 – Abschätzung:</b>" + liste(["Alle Verfahren gehen die Nummer genau einmal durch; pro Stelle fallen gleich viele Rechenschritte an.",
+                      "Der Aufwand wächst linear mit der Anzahl der Stellen: O(n), hier n = 10 – also praktisch konstant."]) +
+    "<b>Teil 2 – Messung:</b>" + liste(["Richtwert: ca. 30 bis 80 Nanosekunden pro Aufruf; die Werte schwanken je nach Rechner und Durchlauf.",
+                      "Auch eine Million Prüfungen dauern nur Millisekunden. Für die Auswahl entscheidet die Fehlererkennung, nicht die Laufzeit."]);
+
+  // ---------- Karten ----------
+  function karten(v) {
+    var D = V[v];
+    return [
+      { id: "k1", nr: 1, ta: "TA1", titel: "Verfahren verstehen",
+        auftrag: "Machen Sie sich mit dem " + D.name + " vertraut und rechnen Sie es von Hand durch.",
+        dod: ["LernWiki-Seite „" + D.name + "“ gelesen",
+              "Prüfziffer von A = 123456789 am Rechenraster an der Tafel berechnet",
+              "Testtabelle ausgefüllt",
+              "Ergebnis bei der Lehrkraft geprüft"],
+        tabelle: "hand",
+        tipps: [["Tipp: So rechnet das Verfahren", D.rechnen],
+                ["Tipp: Warum Zeile 2 und 3?", "<p>Zeile 2 ist A mit einem Tippfehler, Zeile 3 ist A mit einem Zahlendreher. Berechnen Sie die Prüfziffer für diese Nutzziffern neu. Passt sie nicht mehr zur Prüfziffer von A, hat das Verfahren den Fehler erkannt.</p>"]] },
+      { id: "k2", nr: 2, ta: "TA2", titel: "Verfahren umsetzen und testen",
+        auftrag: "Setzen Sie das Verfahren im Starterprojekt " + D.starter + " um und testen Sie es mit Ihrer Testtabelle.",
+        dod: ["In " + D.klasse + " die Methode berechnePruefziffer() programmiert (istGueltig() ist vorgegeben)",
+              "In Teil 1 der Klasse Messung Ihre drei Prüfziffern eingetragen (// entfernen, ? ersetzen)",
+              "Testlauf zeigt in allen drei Zeilen OK",
+              "Java-Prüfziffern in die Spalte „Ist Java“ eingetragen"],
+        tabelle: "java", review: true,
+        tipps: [["Werkzeugkasten Java: Ziffern in Zeichenketten (jederzeit)", WERKZEUG, { frei: true }], ["Tipp 0: Mit Ziffern rechnen – Beispiel Quersumme", TIPP0], ["Tipp 1: Der Rechenweg in Java-Schritten", D.tipp1], ["Tipp 2: Code-Lückentext", D.tipp2, { pw: true }]] },
+      { id: "k3", nr: 3, ta: "TA3", titel: "Fehlererkennung messen", sperreNach: "k2",
+        auftrag: "Finden Sie heraus, wie zuverlässig Ihr Verfahren Tippfehler und Zahlendreher erkennt.",
+        dod: ["In main() die beiden // vor teil2Messung() entfernt und Messung ausgeführt",
+              "Beide Quoten eingetragen",
+              "Eingetragen, was die nicht erkannten Zahlendreher gemeinsam haben",
+              "Geprüft, ob Ihr Verfahren die Fehllieferung (21 16 38 → 21 61 38) erkannt hätte"],
+        felder: [{ id: "qe", label: "Erkannte Einzelfehler (%)", klein: true }, { id: "qd", label: "Erkannte Zahlendreher (%)", klein: true },
+                 { id: "muster", label: "Was haben die nicht erkannten Zahlendreher gemeinsam? Wenn alle Zahlendreher erkannt werden, tippen Sie: „Keine“", area: true },
+                 { id: "liefer", label: "Hätte Ihr Verfahren die Fehllieferung erkannt?", select: ["", "ja", "nein"] }],
+        tipps: [["Gut zu wissen", liste(["Einzelfehler: An einer Stelle steht eine andere Ziffer – alle 10 Stellen, jede andere Ziffer.",
+                                         "Zahlendreher: Zwei benachbarte Zeichen werden vertauscht, auch mit der Prüfziffer. Gleiche Ziffern zählen nicht.",
+                                         c("ANZAHL_NUMMERN") + ", " + c("STARTWERT") + " und " + c("erzeugeKundennummer()") + " nicht verändern: Nur so erhalten Sie und Ihre Kontrollgruppe dasselbe Ergebnis.",
+                                         "Erscheint „ACHTUNG“, liegt der Fehler in TA2: zurück zu " + c("berechnePruefziffer()") + "."])],
+                ["Analyse-Tipp 1", liste(["Schreiben Sie bei jedem Beispiel die beiden vertauschten Ziffern nebeneinander.", "Bilden Sie die Differenz der beiden Ziffern. Was fällt Ihnen auf?", "Spielt die Stelle eine Rolle, an der vertauscht wurde?"])],
+                ["Analyse-Tipp 2 (" + D.name + ")", D.analyse],
+                ["Satzbausteine für die Analyse (jederzeit)", SATZ3, { frei: true }]] },
+      { id: "k4", nr: 4, ta: "TA4", titel: "Vorstellung vorbereiten",
+        auftrag: "Bereiten Sie die Vorstellung Ihres Ergebnisses im Team-Meeting vor (höchstens 3 Minuten).",
+        dod: ["Algorithmus am Rechenraster erklären (höchstens 1 Minute)",
+              "Kern des Codes (berechnePruefziffer()) und Testlauf zeigen",
+              "Quote und Analyse: Welche Dreher erkennt Ihr Verfahren nicht? Hätte es die Fehllieferung verhindert?",
+              "Festgelegt, wer welchen Teil übernimmt"],
+        info: "Die Lehrkraft legt fest, welche Gruppe präsentiert. Die andere Gruppe ist Kontrollgruppe: Sie bewertet das Ergebnis und berichtet, was sie anders gemacht hat.",
+        felder: [{ id: "wer", label: "Wer übernimmt welchen Teil?", area: true }],
+        tipps: [["Tipp: Brücke vom Raster zum Code", "<p>Zeigen Sie, welche Zeile im Rechenraster welcher Codezeile entspricht: Gewicht → Bedingung bzw. Faktor in der Schleife, Summe → " + c("summe = summe + …") + ", letzte Zeile → Berechnung der Prüfziffer.</p>"],
+                ["Satzbausteine für die Präsentation (jederzeit)", SATZ4, { frei: true }]] }
+    ];
+  }
+  function sprinter(v) {
+    var D = V[v];
+    var warum =
+      { id: "sC", sprint: true, titel: "Warum genau diese Ziffern?",
+        auftrag: D.sprintC,
+        felder: [{ id: "formel", label: "Um wie viel ändert sich die Summe bei einem Dreher a ↔ b? (Formel oder Rechenweg)", area: true },
+                 { id: "satz", label: "Erklärung in einem Satz", area: true }],
+        tipps: [["Tipp 1", "<p>Bei einem Zahlendreher ändern sich nur die beiden vertauschten Stellen, alle anderen Summanden bleiben gleich. Vergleichen Sie den Beitrag dieser zwei Stellen zur Summe vorher und nachher.</p>"],
+                (v !== "luhn" ? ["Tipp 2 (EAN)", "<p>a hat das Gewicht 3, b das Gewicht 1. Rechnen Sie vorher 3·a + b und nachher 3·b + a für die Paare 8|3, 7|2, 4|1 und 9|2 aus und vergleichen Sie die Änderung mit dem Abstand a − b.</p>", { stufe: 1 }] : null),
+                (v !== "ean" ? ["Tipp 2 (Luhn)", "<p>Füllen Sie für jede Ziffer 0 bis 9 aus: verdoppelt (über 9: −9) und Plus durchs Verdoppeln = verdoppelt − Ziffer. Welche Ziffern haben dasselbe Plus?</p>", { stufe: 1 }] : null)].filter(Boolean),
+        loesung: LOES_C };
+    var komplex = { id: "sB", sprint: true, titel: "Komplexität: erst abschätzen, dann messen",
+        auftrag: "Schätzen Sie zuerst mit der Big-O-Notation ab, wie der Aufwand von istGueltig() von der Anzahl der Stellen n abhängt. Messen Sie danach in Java mit System.nanoTime(), wie lange 1.000.000 Aufrufe dauern. Teil 2 erscheint, sobald Teil 1 ausgefüllt ist.",
+        felder: [{ id: "bigo", label: "Teil 1 – Abschätzen: Wie hängt der Aufwand von der Anzahl der Stellen n ab? Begründen Sie mit der Big-O-Notation.", area: true },
+                 { id: "ns", label: "Teil 2 – Messen: Nanosekunden pro Aufruf (System.nanoTime(), 1.000.000 Aufrufe)", klein: true, nach: "bigo" },
+                 { id: "fazit", label: "Passt die Messung zu Ihrer Abschätzung? Warum spielt die Laufzeit für Herrn Berchtold keine Rolle?", area: true, nach: "bigo" }],
+        tipps: [["Tipp 1: Abschätzen", "<p>Wie oft geht der Algorithmus durch die Nummer? Wie viele Rechenschritte fallen pro Stelle an? Was passiert mit dem Aufwand, wenn die Nummer doppelt so lang wird?</p>"],
+                ["Tipp 2: Messen", "<p>Rufen Sie die Methode vorher 200.000-mal auf, damit Java „warmläuft“.</p>" +
+                  code('long start = System.nanoTime();\nfor (int i = 0; i < 1_000_000; i++) {\n    VERFAHREN.istGueltig("3159260486");\n}\nlong dauer = System.nanoTime() - start;\nSystem.out.println(dauer / 1_000_000.0 + " ns pro Aufruf");')]],
+        loesung: LOES_B };
+    var sprung = { id: "sA", sprint: true, titel: "Sprungvertauschungen messen",
+        auftrag: "Eine Sprungvertauschung entsteht, wenn zwei Ziffern mit einer Ziffer dazwischen vertauscht werden (z. B. 126 → 621). Messen Sie, wie viele Ihr Verfahren erkennt, und erklären Sie das Ergebnis mit den Gewichten. Arbeiten Sie dafür in einer Kopie Ihres Projekts, damit Ihr bisheriges Ergebnis unverändert bleibt.",
+        dod: ["Projektordner " + D.ordner + " kopiert (z. B. als " + D.ordner + "_Sprung) und die Kopie in IntelliJ geöffnet"],
+        felder: [{ id: "qs", label: "Erkannte Sprungvertauschungen (%)", klein: true }, { id: "erkl", label: "Erklärung mit den Gewichten", area: true }],
+        tipps: [["Tipp 1", liste(["Kopieren Sie in der Klasse Messung die Methode " + c("messeZahlendreher()") + " und nennen Sie die Kopie " + c("messeSprungvertauschungen()") + ".",
+                                  "Tauschen Sie in der Kopie die Zeichen an " + c("i") + " und " + c("i + 2") + ". Achten Sie auf die Schleifengrenze.",
+                                  "Rufen Sie die neue Methode in " + c("teil2Messung()") + " zusätzlich auf und geben Sie die Quote aus."])],
+                ["Tipp 2", "<p>Welche Gewichte haben die Stellen i und i + 2 in Ihrem Verfahren? Sind sie gleich oder verschieden?</p>"]],
+        loesung: LOES_A };
+    // Reihenfolge: Warum diese Ziffern? (nicht bei Modulo 11) → Komplexität → Sprungvertauschung
+    var liste_ = (v === "mod" ? [komplex, sprung] : [warum, komplex, sprung]);
+    liste_.forEach(function (k, i) { k.nr = i + 1; });
+    return liste_;
+  }
+  var SPRINT_FOLGE = [];   // wird nach der Teamwahl gesetzt
+
+  // ---------- Team & Zustand ----------
+  var teamId = new URLSearchParams(location.search).get("team");
+  var main = $("main");
+  function wikiHref(datei) { return (LERNWIKI || "wiki/") + datei; }
+
+  if (!TEAMS[teamId]) {
+    $("teamname").textContent = "Team wählen";
+    $("btn-kopieren").style.display = "none"; $("link-wiki").style.display = "none";
+    main.innerHTML = '<div class="auswahl"><h1>Welches Team sind Sie?</h1><p>Ihr Board finden Sie auch über den Link im Ticket #2026-1163.</p><div class="raster">' +
+      Object.keys(TEAMS).map(function (k) { return '<a href="?team=' + k + '">Team ' + TEAMS[k].name + "</a>"; }).join("") + "</div></div>";
+    return;
+  }
+  var team = TEAMS[teamId], D = V[team.v];
+  var KARTEN = karten(team.v), SPRINT = sprinter(team.v);
+  SPRINT_FOLGE = SPRINT.map(function (k) { return k.id; });
+  var ALLE = KARTEN.concat(SPRINT);
+  var SCHLUESSEL = "gg-kanban-" + teamId;
+  document.title = "Team " + team.name + " · Board · GipfelGlück GmbH";
+  $("teamname").textContent = "Team " + team.name;
+  $("unterticket").textContent = "Unter-Ticket #2026-1163-" + team.name;
+  $("link-wiki").href = wikiHref(D.wiki); $("link-wiki").textContent = "LernWiki: " + D.name;
+
+  function leer() { return { spalte: {}, haken: {}, felder: {}, review: false, sprint: 0, popup: false, loesung: {}, zu: {}, tipps: {} }; }
+  var Z;
+  try { Z = Object.assign(leer(), JSON.parse(localStorage.getItem(SCHLUESSEL)) || {}); } catch (e) { Z = leer(); }
+  Z.zu = {}; ALLE.forEach(function (k) { Z.zu[k.id] = true; });   // beim Öffnen der Seite sind alle Karten eingeklappt
+  if (!Z.tipps) Z.tipps = {};
+  var OFFEN = {};   // welche Tipps gerade aufgeklappt sind (nur für diese Sitzung)
+  function tippFrei(k, i) {
+    var st = stufen(k.tipps), s = st[i];
+    if (s <= 0) return true;
+    return st.some(function (x, j) { return x === s - 1 && Z.tipps[k.id + "_t" + j]; });
+  }
+  function zaehlt(t) { return !(t[2] && t[2].frei); }   // Satzbausteine zählen nicht als Hilfe
+  function tippAnzahl(k) { return (k.tipps || []).filter(zaehlt).length; }
+  function genutztZahl(k) { return (k.tipps || []).filter(function (t, i) { return zaehlt(t) && Z.tipps[k.id + "_t" + i]; }).length; }
+  function speichern() { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(Z)); } catch (e) {} }
+  function spalte(id) { return Z.spalte[id] || "todo"; }
+  function sichtbar(k) {
+    if (!k.sprint) return true;
+    return SPRINT_FOLGE.indexOf(k.id) < Z.sprint;
+  }
+  function gesperrt(k) { return k.sperreNach && spalte(k.sperreNach) !== "done"; }
+
+  // ---------- Prüfen, ob eine Karte fertig ist ----------
+  function fehlend(k) {
+    var f = [];
+    (k.dod || []).forEach(function (_, i) { if (!Z.haken[k.id + "_" + i]) f.push("Haken"); });
+    (k.felder || []).forEach(function (x) { if (!String(Z.felder[k.id + "_" + x.id] || "").trim()) f.push("Feld"); });
+    if (k.tabelle === "hand") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_neu" + n] || "").trim()) f.push("Feld"); if (n !== "1" && !(Z.felder["t_erk" + n] || "")) f.push("Feld"); });
+    if (k.tabelle === "java") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_java" + n] || "").trim()) f.push("Feld"); });
+    if (k.review && !Z.review) f.push("Review");
+    var h = f.filter(function (x) { return x === "Haken"; }).length, fe = f.filter(function (x) { return x === "Feld"; }).length;
+    var t = [];
+    if (h) t.push(h + " DoD-Punkt" + (h > 1 ? "e" : ""));
+    if (fe) t.push(fe + " Feld" + (fe > 1 ? "er" : ""));
+    if (f.indexOf("Review") >= 0) t.push("Review");
+    return t;
+  }
+
+  // ---------- Darstellung ----------
+  function feldHtml(k, x) {
+    var key = k.id + "_" + x.id, wert = esc(Z.felder[key] || "");
+    var inner;
+    if (x.select) inner = '<select data-feld="' + key + '">' + x.select.map(function (o) { return "<option" + (o === (Z.felder[key] || "") ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>";
+    else if (x.area) inner = '<textarea data-feld="' + key + '">' + wert + "</textarea>";
+    else inner = '<input data-feld="' + key + '" value="' + wert + '">';
+    var nach = x.nach ? ' data-nach="' + k.id + "_" + x.nach + '"' + (String(Z.felder[k.id + "_" + x.nach] || "").trim() ? "" : " hidden") : "";
+    return '<label class="feld' + (x.klein ? " klein" : "") + '"' + nach + '><span>' + x.label + "</span>" + inner + "</label>";
+  }
+  function tabelleHtml(art) {
+    var zeilen = [["1", "A", "123456789"], ["2", "A mit Einzelfehler (8. Stelle: 8 → 3)", "123456739"], ["3", "A mit Zahlendreher (3. und 4. Stelle)", "124356789"]];
+    var vonA = esc(Z.felder.t_neu1 || "");
+    var h = '<div class="abschnitt">Testtabelle</div><table class="tt"><tr><th>Nr.</th><th>Beschreibung</th><th>Nutzziffern</th>';
+    if (art === "hand") h += "<th>Prüfziffer neu</th><th>Prüfziffer von A</th><th>Fehler erkannt?</th></tr>";
+    else h += "<th>Ihre Prüfziffer (Karte 1)</th><th>Ist Java</th></tr>";
+    zeilen.forEach(function (z) {
+      h += "<tr><td>" + z[0] + "</td><td>" + z[1] + '</td><td class="mono">' + z[2] + "</td>";
+      if (art === "hand") {
+        h += '<td><input data-feld="t_neu' + z[0] + '" value="' + esc(Z.felder["t_neu" + z[0]] || "") + '" maxlength="1"></td>';
+        h += "<td>" + (z[0] === "1" ? "–" : '<span data-vona>' + (vonA || "…") + "</span>") + "</td>";
+        h += "<td>" + (z[0] === "1" ? "–" : '<select data-feld="t_erk' + z[0] + '">' + ["", "ja", "nein"].map(function (o) { return "<option" + (o === (Z.felder["t_erk" + z[0]] || "") ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>") + "</td>";
+      } else {
+        h += "<td>" + esc(Z.felder["t_neu" + z[0]] || "…") + "</td>";
+        h += '<td><input data-feld="t_java' + z[0] + '" value="' + esc(Z.felder["t_java" + z[0]] || "") + '" maxlength="1"></td>';
+      }
+      h += "</tr>";
+    });
+    return h + "</table>";
+  }
+  function tippHtml(k, t, i) {
+    var key = k.id + "_t" + i, genutzt = !!Z.tipps[key] && !(t[2] && t[2].frei), frei = tippFrei(k, i), offen = OFFEN[key] && frei;
+    var pw = t[2] && t[2].pw;
+    var cls = "tipp " + (genutzt ? "genutzt" : frei ? "frei" : "zu-gesperrt") + (offen ? " offen" : "");
+    var zustand = genutzt ? "✓ genutzt" : (t[2] && t[2].frei) ? "jederzeit" : !frei ? "🔒 erst nach dem vorigen Tipp" : pw ? "🔒 Passwort von der Lehrkraft" : "öffnen";
+    var h = '<div class="' + cls + '"><button type="button" class="tkopf" data-tipp="' + key + '"' + (frei ? "" : " disabled") + ' aria-expanded="' + !!offen + '">' +
+            "<span>" + (offen ? "▾ " : "▸ ") + t[0] + '</span><span class="zustand">' + zustand + "</span></button>";
+    if (offen) {
+      if (pw && !genutzt) h += '<div class="tinhalt"><form data-tipppw="' + key + '" autocomplete="off"><span>Passwort:</span><input type="text" spellcheck="false" aria-label="Passwort für den Code-Lückentext"><button type="submit">freischalten</button><span class="meldung"></span></form></div>';
+      else h += '<div class="tinhalt">' + t[1] + "</div>";
+    }
+    return h + "</div>";
+  }
+  function karteHtml(k) {
+    var fertig = spalte(k.id) === "done", sperre = gesperrt(k);
+    var zu = Z.zu[k.id] !== undefined ? Z.zu[k.id] : (fertig || sperre);
+    var cls = "karte" + (k.sprint ? " sprint" : "") + (fertig ? " fertig" : "") + (sperre ? " gesperrt" : "") + (zu ? " zu" : "");
+    var h = '<article class="' + cls + '" data-id="' + k.id + '" draggable="' + (!sperre) + '">';
+    h += '<div class="kopf"><span class="nr">' + (fertig ? "✓" : k.nr) + "</span><div><h3>" +
+         (k.sprint ? '<span class="label sp">Sprint</span>' : '<span class="label ta">' + k.ta + "</span>") + k.titel + '</h3><p class="auftrag">' + k.auftrag + "</p>" +
+         (k.tipps && k.tipps.length ? '<span class="tippzaehler' + (genutztZahl(k) ? " an" : "") + '">Tipps genutzt: ' + genutztZahl(k) + " von " + tippAnzahl(k) + "</span>" : "") + "</div>" +
+         '<button class="auf" type="button" data-auf="' + k.id + '">' + (zu ? "Details ▾" : "einklappen ▴") + "</button></div>";
+    h += '<div class="sperre">Gesperrt: erst wenn Karte 2 nach dem Review in „Done“ liegt.</div>';
+    h += '<div class="inhalt">';
+    if (k.dod) h += '<div class="abschnitt">Definition of Done</div><div class="dod">' + k.dod.map(function (t, i) {
+      var key = k.id + "_" + i; return '<label><input type="checkbox" data-haken="' + key + '"' + (Z.haken[key] ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>";
+    if (k.id === "k1") h += '<p style="font-size:14px;margin:6px 0"><a href="' + wikiHref(D.wiki) + '" target="_blank" rel="noopener">LernWiki-Seite „' + D.name + '“ öffnen</a></p>';
+    if (k.tabelle) h += tabelleHtml(k.tabelle);
+    if (k.info) h += '<div class="hinweis">' + k.info + "</div>";
+    if (k.rolle) h += '<div class="hinweis rolle">' + k.rolle + "</div>";
+    if (k.felder) h += '<div class="abschnitt">Ergebnisse</div>' + k.felder.map(function (x) { return feldHtml(k, x); }).join("");
+    if (k.review) h += Z.review ? '<div class="review ok">✓ Review durch die Lehrkraft bestanden</div>'
+                               : '<div class="review">Zeigt der Testlauf 3 × OK, holen Sie die Lehrkraft zum Review. Erst danach kann die Karte nach „Done“.<br><button type="button" data-review>Review bestanden (Lehrkraft)</button></div>';
+    if (k.tipps && k.tipps.length) h += '<div class="abschnitt">Tipps – der Reihe nach, öffnen Sie nur, was Sie brauchen</div>' + k.tipps.map(function (t, i) { return tippHtml(k, t, i); }).join("");
+    if (k.loesung) {
+      var offen = Z.loesung[k.id];
+      h += '<div class="loesung' + (offen ? " offen" : "") + '" data-loesung="' + k.id + '"><form autocomplete="off"><span>Lösung:</span><input type="text" placeholder="Passwort" aria-label="Passwort für die Lösung" spellcheck="false"><button type="submit">anzeigen</button><span class="meldung"></span></form><div class="text">' + k.loesung + "</div></div>";
+    }
+    var f = fehlend(k);
+    h += '<div class="aktion">';
+    if (fertig) h += '<button type="button" class="zurueck" data-zurueck="' + k.id + '">↩ zurück nach To do</button>';
+    else h += '<button type="button" data-done="' + k.id + '"' + (f.length || sperre ? " disabled" : "") + ">→ Done</button>" + (f.length && !sperre ? '<span class="fehlt">Es fehlt: ' + f.join(", ") + "</span>" : "");
+    h += "</div></div></article>";
+    return h;
+  }
+  function zeichnen() {
+    var todo = ALLE.filter(function (k) { return sichtbar(k) && spalte(k.id) !== "done"; });
+    var done = ALLE.filter(function (k) { return sichtbar(k) && spalte(k.id) === "done"; });
+    main.innerHTML = '<p class="intro">Unter-Ticket #2026-1163-' + team.name + ": " + D.name + " für Herrn Berchtold prüfen. Schieben Sie eine Karte nach „Done“, sobald ihre Definition of Done erfüllt ist. Tipps öffnen sich der Reihe nach – Sie entscheiden selbst, ob Sie sie brauchen. Blau: jetzt verfügbar, Orange: genutzt, Grau: noch gesperrt.</p>" +
+      '<div class="board"><section class="spalte" data-spalte="todo"><h2>To do <span>' + todo.length + "</span></h2>" + todo.map(karteHtml).join("") + "</section>" +
+      '<section class="spalte" data-spalte="done"><h2>Done <span>' + done.length + "</span></h2>" + done.map(karteHtml).join("") + "</section></div>";
+  }
+
+  // ---------- Aktionen ----------
+  function verschieben(id, ziel) {
+    var k = ALLE.filter(function (x) { return x.id === id; })[0];
+    if (!k) return;
+    if (ziel === "done") {
+      if (gesperrt(k) || fehlend(k).length) return;
+      Z.spalte[id] = "done"; Z.zu[id] = true;
+      var sp = SPRINT_FOLGE.indexOf(id);
+      if (sp >= 0 && Z.sprint === sp + 1 && sp < SPRINT_FOLGE.length - 1) Z.sprint = sp + 2;
+      if (!Z.popup && KARTEN.every(function (x) { return spalte(x.id) === "done"; })) { Z.popup = true; Z.sprint = Math.max(Z.sprint, 1); speichern(); zeichnen(); $("modal").classList.add("offen"); return; }
+    } else { Z.spalte[id] = "todo"; Z.zu[id] = false; }
+    speichern(); zeichnen();
+  }
+  main.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.haken) { Z.haken[t.dataset.haken] = t.checked; speichern(); aktualisiere(t); }
+    if (t.dataset.feld && t.tagName === "SELECT") { Z.felder[t.dataset.feld] = t.value; speichern(); aktualisiere(t); }
+  });
+  main.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.dataset.feld) {
+      Z.felder[t.dataset.feld] = t.value; speichern();
+      if (t.dataset.feld === "t_neu1") document.querySelectorAll("[data-vona]").forEach(function (s) { s.textContent = t.value || "…"; });
+      document.querySelectorAll('[data-nach="' + t.dataset.feld + '"]').forEach(function (el) { el.hidden = !t.value.trim(); });
+      aktualisiere(t);
+    }
+  });
+  function aktualisiere(el) {
+    // nur die Aktionsleiste der Karte neu setzen, damit der Fokus im Feld bleibt
+    var art = el.closest(".karte"); if (!art) return;
+    var k = ALLE.filter(function (x) { return x.id === art.dataset.id; })[0];
+    var akt = art.querySelector(".aktion"); if (!akt || spalte(k.id) === "done") return;
+    var f = fehlend(k);
+    akt.innerHTML = '<button type="button" data-done="' + k.id + '"' + (f.length || gesperrt(k) ? " disabled" : "") + ">→ Done</button>" + (f.length && !gesperrt(k) ? '<span class="fehlt">Es fehlt: ' + f.join(", ") + "</span>" : "");
+  }
+  main.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.done) verschieben(t.dataset.done, "done");
+    if (t.dataset.zurueck) verschieben(t.dataset.zurueck, "todo");
+    if (t.dataset.auf) { var id = t.dataset.auf, art = t.closest(".karte"); Z.zu[id] = !art.classList.contains("zu"); speichern(); zeichnen(); }
+    if (t.hasAttribute("data-review")) { Z.review = true; speichern(); zeichnen(); }
+    if (t.dataset.tipp) {
+      var key = t.dataset.tipp, kid = key.split("_t")[0], idx = +key.split("_t")[1];
+      var kk = ALLE.filter(function (x) { return x.id === kid; })[0];
+      if (!tippFrei(kk, idx)) return;
+      OFFEN[key] = !OFFEN[key];
+      var pwTipp = kk.tipps[idx][2] && kk.tipps[idx][2].pw;
+      if (OFFEN[key] && !pwTipp && !Z.tipps[key]) { Z.tipps[key] = true; speichern(); }
+      karteNeu(kid);
+      if (OFFEN[key] && pwTipp && !Z.tipps[key]) { var inp = main.querySelector('[data-tipppw="' + key + '"] input'); if (inp) inp.focus(); }
+    }
+  });
+  function karteNeu(id) {
+    var art = main.querySelector('.karte[data-id="' + id + '"]'), k = ALLE.filter(function (x) { return x.id === id; })[0];
+    if (!art || !k) { zeichnen(); return; }
+    var tmp = document.createElement("div"); tmp.innerHTML = karteHtml(k); art.replaceWith(tmp.firstChild);
+  }
+  main.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var tf = e.target.closest("[data-tipppw]");
+    if (tf) {
+      var w = tf.querySelector("input").value.trim().toLowerCase(), key = tf.dataset.tipppw;
+      if (w === LUECKENTEXT_PASSWORT || w === "edelweiss") { Z.tipps[key] = true; OFFEN[key] = true; speichern(); karteNeu(key.split("_t")[0]); }
+      else { tf.querySelector(".meldung").textContent = "Falsches Passwort."; tf.querySelector("input").select(); }
+      return;
+    }
+    var box = e.target.closest(".loesung"), inp = box.querySelector("input");
+    if (inp.value.trim().toLowerCase() === LOESUNGS_PASSWORT) { Z.loesung[box.dataset.loesung] = true; speichern(); box.classList.add("offen"); }
+    else { box.querySelector(".meldung").textContent = "Falsches Passwort."; inp.select(); }
+  });
+  // Drag & Drop wie bei Trello
+  var gezogen = null;
+  main.addEventListener("dragstart", function (e) {
+    var art = e.target.closest && e.target.closest(".karte");
+    if (!art || ["INPUT", "TEXTAREA", "SELECT"].indexOf(e.target.tagName) >= 0) return;
+    gezogen = art.dataset.id; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", gezogen); } catch (x) {}
+  });
+  main.addEventListener("dragover", function (e) { var sp = e.target.closest(".spalte"); if (sp && gezogen) { e.preventDefault(); sp.classList.add("drop"); } });
+  main.addEventListener("dragleave", function (e) { var sp = e.target.closest(".spalte"); if (sp) sp.classList.remove("drop"); });
+  main.addEventListener("drop", function (e) {
+    var sp = e.target.closest(".spalte"); if (!sp || !gezogen) return;
+    e.preventDefault(); sp.classList.remove("drop");
+    var ziel = sp.dataset.spalte, id = gezogen; gezogen = null;
+    if (ziel !== spalte(id)) {
+      var k = ALLE.filter(function (x) { return x.id === id; })[0];
+      if (ziel === "done" && (gesperrt(k) || fehlend(k).length)) { var art = main.querySelector('[data-id="' + id + '"]'); if (art) { art.classList.remove("zu"); art.querySelector(".aktion").scrollIntoView({ block: "nearest" }); } return; }
+      verschieben(id, ziel);
+    }
+  });
+  $("modal-ok").addEventListener("click", function () { $("modal").classList.remove("offen"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  // ---------- Ergebnisse kopieren ----------
+  $("btn-kopieren").addEventListener("click", function () {
+    var F = Z.felder, z = [];
+    z.push("Team " + team.name + " · " + D.name + " · Ticket #2026-1163");
+    z.push("Testtabelle (neu / von A / erkannt / Java):");
+    z.push("  1 A 123456789: " + (F.t_neu1 || "-") + " / - / - / " + (F.t_java1 || "-"));
+    z.push("  2 Einzelfehler 123456739: " + (F.t_neu2 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk2 || "-") + " / " + (F.t_java2 || "-"));
+    z.push("  3 Zahlendreher 124356789: " + (F.t_neu3 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk3 || "-") + " / " + (F.t_java3 || "-"));
+    z.push("Review: " + (Z.review ? "bestanden" : "offen"));
+    z.push("Erkannte Einzelfehler: " + (F.k3_qe || "-") + " %  ·  Erkannte Zahlendreher: " + (F.k3_qd || "-") + " %");
+    z.push("Fehllieferung erkannt: " + (F.k3_liefer || "-"));
+    z.push("Nicht erkannte Dreher: " + (F.k3_muster || "-"));
+    z.push("Präsentation: " + (F.k4_wer || "-"));
+    z.push("Genutzte Tipps: " + ALLE.filter(sichtbar).map(function (k) { return (k.ta || "Sprint " + k.nr) + " " + genutztZahl(k) + "/" + tippAnzahl(k); }).join(", "));
+    SPRINT.filter(sichtbar).forEach(function (k) {
+      z.push("Sprint " + k.nr + " (" + k.titel + "): " + k.felder.map(function (f) { return F[k.id + "_" + f.id] || "-"; }).join(" | "));
+    });
+    var text = z.join("\n");
+    function ok() { var k = $("kopiert"); k.style.display = "block"; setTimeout(function () { k.style.display = "none"; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (x) {} ta.remove(); }
+  });
+
+  // ---------- Verwaltung ----------
+  $("zahnrad").addEventListener("click", function () { $("verwaltung").classList.toggle("offen"); });
+  $("v-reset").addEventListener("click", function () { Z = leer(); try { localStorage.removeItem(SCHLUESSEL); } catch (x) {} $("verwaltung").classList.remove("offen"); zeichnen(); });
+  $("v-alle").addEventListener("click", function () { Object.keys(TEAMS).forEach(function (k) { try { localStorage.removeItem("gg-kanban-" + k); } catch (x) {} }); Z = leer(); $("verwaltung").classList.remove("offen"); zeichnen(); });
+
+  zeichnen();
+})();
+</script>
+</body>
+</html>

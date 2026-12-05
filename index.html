@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket #2026-1163 · GipfelGlück GmbH</title>
+<style>
+  :root {
+    --navy: #1F3864; --navy-2: #2E4A80; --bg: #E9EEF5; --card: #FFFFFF; --line: #C9D1DD; --line-hell: #E3E8EF;
+    --ink: #1F2A44; --muted: #6B7385; --orange: #C55A11; --orange-bg: #FDF0E6;
+    --blau: #2E5AAC; --blau-bg: #E8EFFB; --green: #2E7D4F; --green-bg: #E6F4EC; --amber-bg: #FFF4D6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 19px; }
+  header.leiste { background: var(--navy); color: #fff; padding: 14px 28px; font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+  main { max-width: 1100px; margin: 26px auto 40px; padding: 0 24px; }
+  .karte { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px 30px; margin-bottom: 22px; }
+
+  /* Ticketkopf */
+  .kopf { display: flex; align-items: center; gap: 22px; }
+  .nr { color: var(--muted); font-weight: 700; font-size: 17px; }
+  .kopf h1 { margin: 0; font-size: 27px; color: var(--navy); flex: 1; }
+  .status { border: 2px solid currentColor; border-radius: 10px; padding: 5px 18px; font-weight: 700; font-size: 17px; white-space: nowrap; }
+  .status.offen { color: var(--orange); background: var(--orange-bg); }
+  .status.bearbeitung { color: var(--blau); background: var(--blau-bg); }
+  .status.geschlossen { color: var(--green); background: var(--green-bg); }
+
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; margin: 22px 0 18px; font-size: 16px; }
+  .meta b { color: var(--muted); font-weight: 600; }
+  .nachricht { font-size: 20px; line-height: 1.5; margin: 0 0 22px; }
+  .abschnitt { color: var(--muted); font-weight: 700; font-size: 15px; margin: 0 0 10px; }
+
+  /* Anhänge */
+  .anhaenge { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+  .anhang { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 16px;
+    background: #fff; color: inherit; text-decoration: none; text-align: left; font: inherit; width: 100%; }
+  button.anhang { cursor: pointer; }
+  button.anhang:hover { border-color: var(--navy); box-shadow: 0 2px 10px rgba(31,56,100,.12); }
+  .play { flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; }
+  .welle { display: flex; align-items: center; gap: 4px; height: 44px; flex: none; }
+  .welle i { display: block; width: 5px; border-radius: 3px; background: #B8C2D1; }
+  .welle i.an { background: var(--orange); }
+  .anhang .datei, .anhang .info { display: block; }
+  .anhang .datei { font-weight: 700; font-size: 16px; color: var(--navy); }
+  .anhang .info { font-size: 14px; color: var(--muted); margin-top: 3px; }
+  .pdf { flex: none; width: 44px; height: 56px; border: 1px solid var(--line); border-radius: 4px; background: #F4F6FA;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--navy); }
+  .anhang.wikikarte { cursor: default; align-items: flex-start; }
+  .wikilinks { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 16px; }
+  .wikilinks a { color: var(--blau); text-decoration: underline; }
+  .boards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .boards a { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; text-decoration: none; color: var(--navy); background: #F7F9FC; font-size: 16px; }
+  .boards a b { display: block; }
+  .boards a span { color: var(--muted); font-size: 14px; }
+  .boards a:hover { border-color: var(--navy); }
+  .link-anhoeren { color: var(--blau); font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: 0; font: inherit; padding: 0; }
+
+  /* Wiki-Anhang und Kanban-Boards erscheinen erst, wenn die Sprachnachricht gestartet wurde */
+  [data-nach-audio][hidden] { display: none !important; }
+  [data-nach-audio].einblenden { animation: einblenden .5s ease-out; }
+  @keyframes einblenden { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .transkript { display: none; margin-top: 22px; border-left: 5px solid var(--orange); background: #FFFBF7; border-radius: 0 10px 10px 0; padding: 18px 24px; }
+  .transkript.sichtbar { display: block; }
+  .transkript h2 { margin: 0 0 10px; font-size: 18px; color: var(--orange); }
+  .transkript p { margin: 0 0 12px; font-size: 20px; line-height: 1.55; }
+  .transkript p:last-child { margin-bottom: 0; }
+  .erstellt { font-size: 14px; color: var(--muted); margin-top: 20px; }
+
+  .aktionen { display: flex; gap: 14px; justify-content: flex-end; align-items: center; margin-top: 6px; }
+  button.haupt, a.haupt { font: inherit; font-size: 19px; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 26px; cursor: pointer;
+    background: var(--navy); color: #fff; text-decoration: none; }
+  button.haupt:hover, a.haupt:hover { background: var(--navy-2); }
+  button.haupt.gruen { background: var(--green); }
+  button.haupt.gruen:hover { background: #276B43; }
+  button.haupt:disabled { background: #B8C2D1; cursor: not-allowed; }
+  button.zweit { font: inherit; font-size: 17px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 11px 18px; cursor: pointer; }
+
+  /* Verlauf (nach dem Schließen) */
+  .verlauf { display: none; }
+  .verlauf.sichtbar { display: block; }
+  .verlauf h2 { margin: 0 0 6px; font-size: 20px; color: var(--green); }
+  .verlauf .zeit { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .verlauf .text { font-size: 19px; line-height: 1.55; border-top: 1px solid var(--line-hell); padding-top: 14px; }
+
+  /* Ticket lösen */
+  h2.titel { margin: 0 0 16px; font-size: 23px; color: var(--navy); }
+  table.ergebnis { width: 100%; border-collapse: collapse; font-size: 18px; }
+  table.ergebnis th { background: var(--navy); color: #fff; text-align: left; padding: 10px 12px; font-size: 16px; vertical-align: bottom; }
+  table.ergebnis td { border: 1px solid var(--line); padding: 6px; }
+  table.ergebnis td:first-child { font-weight: 700; color: var(--navy); padding: 10px 12px; }
+  table.ergebnis textarea { display: block; width: 100%; font: inherit; font-size: 19px; line-height: 1.35; border: 1px solid transparent; border-radius: 6px; padding: 8px 10px; background: #F7F9FC; color: var(--ink); resize: none; overflow: hidden; }
+  table.ergebnis textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
+
+  .werkzeugleiste { display: flex; gap: 6px; flex-wrap: wrap; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 6px; background: #F4F6FA; }
+  .werkzeugleiste button { font: inherit; font-size: 17px; min-width: 40px; height: 38px; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer; color: var(--ink); padding: 0 10px; }
+  .werkzeugleiste button:hover { background: #fff; border-color: var(--line); }
+  .werkzeugleiste .trenner { width: 1px; background: var(--line); margin: 4px 4px; }
+  .editor { border: 1px solid var(--line); border-radius: 0 0 8px 8px; padding: 20px 24px; min-height: 380px; font-size: 20px; line-height: 1.6; background: #fff; }
+  .editor:focus { outline: 2px solid var(--navy); outline-offset: -2px; }
+  .editor p { margin: 0 0 .6em; }
+  .editor[contenteditable="false"] { background: #FAFBFC; color: #3A4358; }
+
+  .meldung { display: none; margin-top: 16px; padding: 14px 18px; border-radius: 8px; font-size: 18px; }
+  .meldung.warn { display: block; background: var(--amber-bg); color: #7A5200; border: 1px solid #E8CF8A; }
+  .meldung.ok { display: block; background: var(--green-bg); color: var(--green); border: 1px solid #A9D4BA; font-weight: 600; }
+  .meldung .zeile { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+  .ansicht { display: none; }
+  .ansicht.aktiv { display: block; }
+  .zurueck { display: inline-block; margin-bottom: 14px; color: var(--blau); text-decoration: none; font-size: 17px; }
+  .zurueck:hover { text-decoration: underline; }
+  .fuss { max-width: 1100px; margin: 0 auto 28px; padding: 0 24px; color: var(--muted); font-size: 13px; }
+
+  /* Verwaltung (nur Lehrkraft) */
+  #zahnrad { position: fixed; right: 14px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: transparent; color: var(--muted); font-size: 24px; padding: 0; opacity: .35; cursor: pointer; }
+  #zahnrad:hover, #zahnrad:focus { opacity: 1; background: #fff; }
+  #verwaltung { position: fixed; right: 14px; bottom: 62px; width: 400px; max-width: calc(100vw - 28px);
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 6px 24px rgba(31,56,100,.18); display: none; font-size: 15px; z-index: 10; }
+  #verwaltung.offen { display: block; }
+  #verwaltung h3 { margin: 0 0 12px; font-size: 17px; color: var(--navy); }
+  #verwaltung .knoepfe { display: grid; gap: 8px; margin-bottom: 12px; }
+  #verwaltung .knoepfe button { font: inherit; text-align: left; border: 1px solid var(--line); background: #F7F9FC; border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+  #verwaltung .knoepfe button:hover { border-color: var(--navy); }
+  #verwaltung .hinweis { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+  @media (max-width: 760px) {
+    .boards { grid-template-columns: 1fr; }
+    .meta, .anhaenge { grid-template-columns: 1fr; }
+    .kopf { flex-wrap: wrap; }
+    .welle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="leiste">Ticketsystem · IT-Abteilung · GipfelGlück GmbH · Bergsport-Versand, Kempten</header>
+
+<main>
+  <!-- ============ Ansicht 1: Ticket ============ -->
+  <section id="ansicht-ticket" class="ansicht">
+    <div class="karte">
+      <div class="kopf">
+        <span class="nr">#2026-1163</span>
+        <h1>Zahlendreher in der Kundennummer</h1>
+        <span class="status" data-status>offen</span>
+      </div>
+
+      <div class="meta">
+        <div><b>Von:</b> Josef Berchtold (Geschäftsführung)</div>
+        <div><b>An:</b> IT-Abteilung · Auszubildende AE</div>
+        <div><b>Kategorie:</b> Kundenstamm / Versand</div>
+        <div><b>Priorität:</b> hoch</div>
+      </div>
+
+      <p class="nachricht">Bitte <button class="link-anhoeren" type="button" data-abspielen>Sprachnachricht anhören</button>.
+        Infos zu den Verfahren findet ihr im LernWiki (Anhang). Brauche heute noch eine Antwort. J. B.</p>
+
+      <p class="abschnitt">Anhänge</p>
+      <div class="anhaenge">
+        <button class="anhang" type="button" data-abspielen aria-label="Sprachnachricht abspielen">
+          <span class="play" aria-hidden="true">
+            <svg id="icon-play" width="26" height="26" viewBox="0 0 26 26"><path d="M8 4 L22 13 L8 22 Z" fill="#fff"/></svg>
+            <svg id="icon-pause" width="26" height="26" viewBox="0 0 26 26" style="display:none"><rect x="6" y="4" width="5" height="18" rx="1" fill="#fff"/><rect x="15" y="4" width="5" height="18" rx="1" fill="#fff"/></svg>
+          </span>
+          <span class="welle" id="welle" aria-hidden="true"></span>
+          <span>
+            <span class="datei">Sprachnachricht_Berchtold</span>
+            <span class="info" id="audio-info">Sprachnachricht · 1:15</span>
+          </span>
+        </button>
+        <div class="anhang wikikarte" data-nach-audio hidden>
+          <span class="pdf" aria-hidden="true">Wiki</span>
+          <span>
+            <span class="datei">Verfahrensbeschreibungen (LernWiki)</span>
+            <span class="wikilinks">
+              <a data-wiki="index.html" target="_blank" rel="noopener">Was ist eine Prüfziffer?</a>
+              <a data-wiki="ean.html" target="_blank" rel="noopener">EAN-Verfahren</a>
+              <a data-wiki="modulo11.html" target="_blank" rel="noopener">Modulo-11-Verfahren</a>
+              <a data-wiki="luhn.html" target="_blank" rel="noopener">Luhn-Verfahren</a>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div data-nach-audio hidden>
+      <p class="abschnitt" style="margin-top:22px">Kanban-Boards</p>
+      <div class="boards">
+        <a href="kanban.html?team=ean1" target="_blank" rel="noopener"><b>#2026-1163-EAN-1</b><span>Team EAN-1 · EAN-Verfahren</span></a>
+        <a href="kanban.html?team=mod1" target="_blank" rel="noopener"><b>#2026-1163-MOD-1</b><span>Team MOD-1 · Modulo 11</span></a>
+        <a href="kanban.html?team=luhn1" target="_blank" rel="noopener"><b>#2026-1163-LUHN-1</b><span>Team LUHN-1 · Luhn-Verfahren</span></a>
+        <a href="kanban.html?team=ean2" target="_blank" rel="noopener"><b>#2026-1163-EAN-2</b><span>Team EAN-2 · EAN-Verfahren</span></a>
+        <a href="kanban.html?team=mod2" target="_blank" rel="noopener"><b>#2026-1163-MOD-2</b><span>Team MOD-2 · Modulo 11</span></a>
+        <a href="kanban.html?team=luhn2" target="_blank" rel="noopener"><b>#2026-1163-LUHN-2</b><span>Team LUHN-2 · Luhn-Verfahren</span></a>
+      </div>
+      </div>
+
+      <div class="transkript" id="transkript">
+        <h2>Transkript der Sprachnachricht</h2>
+        <p>Grüß Gott, hier Berchtold. Am Sonntag war in der Kletterhalle Kempten Nikolausklettern mit der Jugendgruppe. Die zehn Kletterseile, die sie bei uns bestellt hatten, sind nie angekommen. Wir haben sie statt nach Kempten ans Sporthaus nach Oberstdorf geliefert. Zwanzig Kinder standen in der Halle, ohne Seile. An der Telefon-Hotline wurden zwei Ziffern der Kundennummer vertauscht: 21 <b>61</b> 38 statt 21 <b>16</b> 38. Und unser System hat’s einfach geschluckt, weil es die andere Nummer auch gibt.</p>
+        <p>Mir reicht’s, so was darf nicht mehr passieren. So etwas müssen wir doch erkennen können! Ich habe einmal mit meinem Bankberater telefoniert und ihm ist gleich aufgefallen, dass bei meiner Kreditkartennummer, die ich ihm diktiert habe, eine Zahl nicht stimmt. Wie funktioniert so etwas? Ich will so ein Verfahren auch haben. Wir wollen eh neue Kundennummern vergeben, zehnstellig, nur Ziffern. Vielleicht können wir so etwas auch gleich einbauen.</p>
+        <p>Bitte sagt mir, wie das funktioniert und, falls es mehrere Verfahren gibt, sagt mir, welches wir nehmen sollen. Aber bitte prüfen Sie, ob Ihr Verfahren sowohl Tippfehler als auch Zahlendreher erkennt. Sie können sich Zeit lassen mit der Untersuchung. Eine Antwort am Ende der Stunde reicht mir.</p>
+      </div>
+
+      <div class="erstellt">erstellt heute, 06:12</div>
+    </div>
+
+    <div class="karte verlauf" id="verlauf">
+      <h2>Antwort der IT12a · Ticket geschlossen</h2>
+      <div class="zeit" id="verlauf-zeit"></div>
+      <div class="text" id="verlauf-text"></div>
+    </div>
+
+    <div class="aktionen">
+      <a class="haupt" href="#loesen" id="btn-loesen">Ticket lösen</a>
+    </div>
+  </section>
+
+  <!-- ============ Ansicht 2: Ticket lösen ============ -->
+  <section id="ansicht-loesen" class="ansicht">
+    <a class="zurueck" href="#ticket">← zurück zum Ticket</a>
+    <div class="karte">
+      <div class="kopf">
+        <span class="nr">#2026-1163</span>
+        <h1>Zahlendreher in der Kundennummer</h1>
+        <span class="status" data-status>offen</span>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h2 class="titel">Ergebnistabelle</h2>
+      <table class="ergebnis">
+        <colgroup><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:33%"><col style="width:22%"></colgroup>
+        <thead>
+          <tr><th>Verfahren</th><th>Einzelfehler erkannt</th><th>Zahlendreher erkannt</th><th>nicht erkannt, wenn …</th><th>Prüfziffer nur Ziffern?</th></tr>
+        </thead>
+        <tbody id="tabelle">
+          <tr data-zeile="ean"><td>EAN-Verfahren</td><td><textarea rows="1" data-spalte="einzel" aria-label="EAN: Einzelfehler erkannt"></textarea></td><td><textarea rows="1" data-spalte="dreher" aria-label="EAN: Zahlendreher erkannt"></textarea></td><td><textarea rows="1" data-spalte="wenn" aria-label="EAN: nicht erkannt, wenn"></textarea></td><td><textarea rows="1" data-spalte="ziffern" aria-label="EAN: Prüfziffer nur Ziffern?"></textarea></td></tr>
+          <tr data-zeile="mod11"><td>Modulo-11-Verfahren</td><td><textarea rows="1" data-spalte="einzel" aria-label="Modulo 11: Einzelfehler erkannt"></textarea></td><td><textarea rows="1" data-spalte="dreher" aria-label="Modulo 11: Zahlendreher erkannt"></textarea></td><td><textarea rows="1" data-spalte="wenn" aria-label="Modulo 11: nicht erkannt, wenn"></textarea></td><td><textarea rows="1" data-spalte="ziffern" aria-label="Modulo 11: Prüfziffer nur Ziffern?"></textarea></td></tr>
+          <tr data-zeile="luhn"><td>Luhn-Verfahren</td><td><textarea rows="1" data-spalte="einzel" aria-label="Luhn: Einzelfehler erkannt"></textarea></td><td><textarea rows="1" data-spalte="dreher" aria-label="Luhn: Zahlendreher erkannt"></textarea></td><td><textarea rows="1" data-spalte="wenn" aria-label="Luhn: nicht erkannt, wenn"></textarea></td><td><textarea rows="1" data-spalte="ziffern" aria-label="Luhn: Prüfziffer nur Ziffern?"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="karte">
+      <h2 class="titel">Antwort an Herrn Berchtold</h2>
+      <div class="werkzeugleiste" role="toolbar" aria-label="Textformat">
+        <button type="button" data-befehl="bold" title="Fett"><b>F</b></button>
+        <button type="button" data-befehl="italic" title="Kursiv"><i>K</i></button>
+        <button type="button" data-befehl="underline" title="Unterstrichen"><u>U</u></button>
+        <span class="trenner"></span>
+        <button type="button" data-befehl="insertUnorderedList" title="Aufzählung">• Liste</button>
+        <span class="trenner"></span>
+        <button type="button" data-befehl="undo" title="Rückgängig">↶</button>
+        <button type="button" data-befehl="redo" title="Wiederholen">↷</button>
+      </div>
+      <div class="editor" id="editor" contenteditable="true" spellcheck="true" aria-label="Antworttext"></div>
+
+      <div class="meldung" id="meldung"></div>
+      <div class="aktionen" style="margin-top:18px">
+        <button class="haupt gruen" type="button" id="btn-schliessen">Ticket schließen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="fuss">GipfelGlück GmbH ist ein fiktives Unternehmen für den Unterricht (LF11a, IT12a). Alle Firmen- und Personennamen sind frei erfunden.</div>
+
+<!-- Aufnahme: sprachnachricht.mp3 oder sprachnachricht.m4a in denselben Ordner legen -->
+<audio id="audio" preload="metadata">
+  <source src="sprachnachricht.mp3" type="audio/mpeg">
+  <source src="sprachnachricht.m4a" type="audio/mp4">
+</audio>
+
+<button id="zahnrad" title="Verwaltung" aria-label="Verwaltung öffnen">⚙</button>
+<div id="verwaltung" role="dialog" aria-label="Verwaltung">
+  <h3>Verwaltung (nur Lehrkraft)</h3>
+  <div class="knoepfe">
+    <button type="button" id="v-muster">Musterlösung einblenden</button>
+    <button type="button" id="v-reset">Alles zurücksetzen (Status „offen“, Eingaben leer, Anhänge und Boards ausgeblendet)</button>
+  </div>
+  <div class="hinweis" id="v-audio">Audiodatei: wird geprüft …</div>
+  <div class="hinweis" style="margin-top:6px">Eingaben werden in diesem Browser gespeichert.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Speicher (fehlertolerant) ----------
+  var SCHLUESSEL = "gg-ticket-2026-1163";
+  function laden() {
+    try { return JSON.parse(localStorage.getItem(SCHLUESSEL)) || {}; } catch (e) { return {}; }
+  }
+  var zustand = Object.assign({ status: "offen", tabelle: {}, antwort: null, geschlossenAm: null }, laden());
+  function speichern() {
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(zustand)); } catch (e) { /* nur im Speicher */ }
+  }
+
+  // ---------- Vorlagen ----------
+  var VORLAGE =
+    "<p>Sehr geehrter Herr Berchtold,</p>" +
+    "<p>zu Ihrem Ticket wegen der Fehllieferung der Kletterseile: An der Hotline wurden zwei Ziffern der Kundennummer vertauscht (21 61 38 statt 21 16 38), und unser System hat den Fehler nicht bemerkt. Wir haben deshalb drei Prüfziffernverfahren in Java umgesetzt und mit je 10.000 Kundennummern getestet. Die Messergebnisse finden Sie in der Tabelle oben.</p>" +
+    "<p>Wir empfehlen das ________-Verfahren, weil ________.</p>" +
+    "<p>Das ________-Verfahren erkennt zwar alle Zahlendreher, kommt aber nicht infrage, weil ________.</p>" +
+    "<p>Nicht erkannt werden beim empfohlenen Verfahren: ________.</p>" +
+    "<p>Mit dem empfohlenen Verfahren wäre die Fehllieferung ________.</p>" +
+    "<p>Viele Grüße<br>Ihre IT12a</p>";
+
+  var MUSTER_TABELLE = {
+    ean:   { einzel: "100 %", dreher: "89,1 %",  wenn: "Ziffern unterscheiden sich um 5", ziffern: "ja" },
+    mod11: { einzel: "100 %", dreher: "100,0 %", wenn: "–", ziffern: "nein (Prüfziffer kann X sein)" },
+    luhn:  { einzel: "100 %", dreher: "97,8 %",  wenn: "0 und 9 vertauscht", ziffern: "ja" }
+  };
+  var MUSTER_TEXT =
+    "<p>Sehr geehrter Herr Berchtold,</p>" +
+    "<p>zu Ihrem Ticket wegen der Fehllieferung der Kletterseile: An der Hotline wurden zwei Ziffern der Kundennummer vertauscht (21 61 38 statt 21 16 38), und unser System hat den Fehler nicht bemerkt. Wir haben deshalb drei Prüfziffernverfahren in Java umgesetzt und mit je 10.000 Kundennummern getestet. Die Messergebnisse finden Sie in der Tabelle oben.</p>" +
+    "<p>Wir empfehlen das <b>Luhn</b>-Verfahren, weil <b>es alle Einzelfehler und 97,8 % der Zahlendreher erkennt und mit reinen Ziffern auskommt</b>.</p>" +
+    "<p>Das <b>Modulo-11</b>-Verfahren erkennt zwar alle Zahlendreher, kommt aber nicht infrage, weil <b>die Prüfziffer auch ein X sein kann und die Kundennummer nur aus Ziffern bestehen soll</b>.</p>" +
+    "<p>Nicht erkannt werden beim empfohlenen Verfahren: <b>Zahlendreher, bei denen 0 und 9 vertauscht sind (z. B. 09 statt 90)</b>.</p>" +
+    "<p>Mit dem empfohlenen Verfahren wäre die Fehllieferung <b>schon bei der Eingabe an der Hotline aufgefallen</b>.</p>" +
+    "<p>Viele Grüße<br>Ihre IT12a</p>";
+
+  // ---------- Status ----------
+  var TEXTE = { offen: "offen", bearbeitung: "in Bearbeitung", geschlossen: "geschlossen" };
+  function zeigeStatus() {
+    document.querySelectorAll("[data-status]").forEach(function (el) {
+      el.className = "status " + zustand.status;
+      el.textContent = TEXTE[zustand.status];
+    });
+    var zu = zustand.status === "geschlossen";
+    $("editor").setAttribute("contenteditable", zu ? "false" : "true");
+    document.querySelectorAll("#tabelle textarea").forEach(function (i) { i.readOnly = zu; });
+    $("btn-schliessen").disabled = zu;
+    $("btn-loesen").textContent = zu ? "Lösung ansehen" : "Ticket lösen";
+    $("verlauf").classList.toggle("sichtbar", zu && !!zustand.antwort);
+    if (zu && zustand.antwort) {
+      $("verlauf-text").innerHTML = zustand.antwort;
+      $("verlauf-zeit").textContent = zustand.geschlossenAm ? "geschlossen heute, " + zustand.geschlossenAm : "";
+    }
+  }
+  function setzeStatus(s) { zustand.status = s; speichern(); zeigeStatus(); }
+
+  // ---------- Ansichten (#ticket / #loesen) ----------
+  function route() {
+    var loesen = location.hash === "#loesen";
+    $("ansicht-ticket").classList.toggle("aktiv", !loesen);
+    $("ansicht-loesen").classList.toggle("aktiv", loesen);
+    if (loesen && zustand.status === "offen") setzeStatus("bearbeitung");
+    if (loesen) alleHoehen();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- Tabelle ----------
+  function tabelleFuellen(daten) {
+    document.querySelectorAll("#tabelle tr").forEach(function (tr) {
+      var z = tr.getAttribute("data-zeile");
+      tr.querySelectorAll("textarea").forEach(function (inp) {
+        var s = inp.getAttribute("data-spalte");
+        inp.value = (daten[z] && daten[z][s]) || "";
+      });
+    });
+    alleHoehen();
+  }
+  function hoehe(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+  function alleHoehen() { document.querySelectorAll("#tabelle textarea").forEach(hoehe); }
+  window.addEventListener("resize", alleHoehen);
+  document.querySelectorAll("#tabelle textarea").forEach(function (inp) {
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+    inp.addEventListener("input", function () {
+      hoehe(inp);
+      var z = inp.closest("tr").getAttribute("data-zeile"), s = inp.getAttribute("data-spalte");
+      zustand.tabelle[z] = zustand.tabelle[z] || {};
+      zustand.tabelle[z][s] = inp.value;
+      speichern();
+    });
+  });
+
+  // ---------- Richtext ----------
+  var editor = $("editor");
+  editor.innerHTML = zustand.antwort || VORLAGE;
+  editor.addEventListener("input", function () { zustand.antwort = editor.innerHTML; speichern(); $("meldung").className = "meldung"; });
+  document.querySelectorAll("[data-befehl]").forEach(function (b) {
+    b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function () {
+      if (editor.getAttribute("contenteditable") !== "true") return;
+      editor.focus();
+      document.execCommand(b.getAttribute("data-befehl"), false, null);
+      zustand.antwort = editor.innerHTML; speichern();
+    });
+  });
+
+  // ---------- Ticket schließen ----------
+  function schliessen() {
+    zustand.antwort = editor.innerHTML;
+    var d = new Date();
+    zustand.geschlossenAm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    setzeStatus("geschlossen");
+    var m = $("meldung");
+    m.className = "meldung ok";
+    m.innerHTML = '<div class="zeile"><span>✓ Ticket #2026-1163 ist geschlossen. Die Antwort wurde an Herrn Berchtold gesendet.</span><a class="haupt" href="#ticket">Zum Ticket</a></div>';
+  }
+  $("btn-schliessen").addEventListener("click", function () {
+    if (/_{3,}/.test(editor.textContent)) {
+      var m = $("meldung");
+      m.className = "meldung warn";
+      m.innerHTML = '<div class="zeile"><span>Im Antworttext sind noch Lücken (____) offen.</span><button type="button" class="zweit" id="trotzdem">Trotzdem schließen</button></div>';
+      $("trotzdem").addEventListener("click", schliessen);
+      return;
+    }
+    schliessen();
+  });
+
+  // ---------- Sprachnachricht ----------
+  var audio = $("audio"), dateiDa = null, vorlesen = false;
+  var welle = $("welle"), HOEHEN = [14, 26, 38, 20, 32, 42, 24, 16, 34, 28, 40, 18, 30, 22, 36, 12, 26, 20];
+  HOEHEN.forEach(function (h) { var i = document.createElement("i"); i.style.height = h + "px"; welle.appendChild(i); });
+  function zeichneFortschritt(anteil) {
+    var n = Math.round(anteil * HOEHEN.length);
+    welle.querySelectorAll("i").forEach(function (el, k) { el.classList.toggle("an", k < n); });
+  }
+  function spieltSymbol(an) { $("icon-play").style.display = an ? "none" : ""; $("icon-pause").style.display = an ? "" : "none"; }
+  function zeit(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  audio.addEventListener("loadedmetadata", function () {
+    dateiDa = true;
+    if (isFinite(audio.duration)) $("audio-info").textContent = "Sprachnachricht · " + zeit(audio.duration);
+    $("v-audio").textContent = "Audiodatei: gefunden (" + audio.currentSrc.split("/").pop() + ").";
+  });
+  // Fehler der letzten <source> = keine Datei vorhanden
+  var quellen = audio.querySelectorAll("source");
+  quellen[quellen.length - 1].addEventListener("error", function () {
+    dateiDa = false;
+    $("v-audio").textContent = "Audiodatei: nicht gefunden – der Browser liest den Text vor. Legen Sie sprachnachricht.mp3 oder .m4a in den Ordner.";
+  });
+  audio.addEventListener("timeupdate", function () { if (audio.duration) zeichneFortschritt(audio.currentTime / audio.duration); });
+  audio.addEventListener("play", function () { spieltSymbol(true); });
+  audio.addEventListener("pause", function () { spieltSymbol(false); });
+  audio.addEventListener("ended", function () { spieltSymbol(false); zeichneFortschritt(1); });
+
+  function vorleseText() {
+    return Array.prototype.map.call(document.querySelectorAll("#transkript p"), function (p) { return p.textContent; }).join(" ")
+      .replace(/21 61 38/g, "21, 61, 38").replace(/21 16 38/g, "21, 16, 38");
+  }
+  function browserVorlesen() {
+    if (!("speechSynthesis" in window)) return;
+    if (vorlesen) { speechSynthesis.cancel(); vorlesen = false; spieltSymbol(false); return; }
+    var u = new SpeechSynthesisUtterance(vorleseText());
+    u.lang = "de-DE"; u.rate = 1.0;
+    var stimmen = speechSynthesis.getVoices().filter(function (v) { return /^de/i.test(v.lang); });
+    var mann = stimmen.filter(function (v) { return /stefan|conrad|markus|hans|male|mann/i.test(v.name); })[0];
+    if (mann || stimmen[0]) u.voice = mann || stimmen[0];
+    var dauer = vorleseText().length / 14; // grobe Schätzung in Sekunden
+    var start = Date.now(), takt = setInterval(function () { zeichneFortschritt(Math.min(1, (Date.now() - start) / 1000 / dauer)); }, 300);
+    u.onend = u.onerror = function () { vorlesen = false; spieltSymbol(false); clearInterval(takt); zeichneFortschritt(1); };
+    vorlesen = true; spieltSymbol(true);
+    speechSynthesis.speak(u);
+  }
+  function nachAudioZeigen(animiert) {
+    document.querySelectorAll("[data-nach-audio]").forEach(function (el) {
+      if (el.hidden && animiert) el.classList.add("einblenden");
+      el.hidden = false;
+    });
+  }
+  function abspielen() {
+    $("transkript").classList.add("sichtbar");
+    if (!zustand.freigeschaltet) { zustand.freigeschaltet = true; speichern(); }
+    nachAudioZeigen(true);
+    if (dateiDa === false) { browserVorlesen(); return; }
+    if (!audio.paused) { audio.pause(); return; }
+    audio.play().catch(function () { dateiDa = false; browserVorlesen(); });
+  }
+  document.querySelectorAll("[data-abspielen]").forEach(function (b) { b.addEventListener("click", abspielen); });
+
+  // ---------- Verwaltung ----------
+  $("zahnrad").addEventListener("click", function () { $("verwaltung").classList.toggle("offen"); });
+  $("v-muster").addEventListener("click", function () {
+    zustand.tabelle = JSON.parse(JSON.stringify(MUSTER_TABELLE));
+    zustand.antwort = MUSTER_TEXT;
+    if (zustand.status === "offen") zustand.status = "bearbeitung";
+    speichern(); tabelleFuellen(zustand.tabelle); editor.innerHTML = MUSTER_TEXT; zeigeStatus();
+    $("verwaltung").classList.remove("offen");
+    location.hash = "#loesen";
+  });
+  $("v-reset").addEventListener("click", function () {
+    zustand = { status: "offen", tabelle: {}, antwort: null, geschlossenAm: null };
+    try { localStorage.removeItem(SCHLUESSEL); } catch (e) {}
+    tabelleFuellen({}); editor.innerHTML = VORLAGE;
+    $("meldung").className = "meldung"; $("transkript").classList.remove("sichtbar");
+    document.querySelectorAll("[data-nach-audio]").forEach(function (el) { el.hidden = true; el.classList.remove("einblenden"); });
+    audio.pause(); try { audio.currentTime = 0; } catch (e) {}
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    zeichneFortschritt(0); zeigeStatus();
+    $("verwaltung").classList.remove("offen");
+    location.hash = "#ticket";
+  });
+
+  // ---------- Links ins LernWiki ----------
+  // Das LernWiki liegt im Unterordner wiki/ dieser Webseite (lokal und auf GitHub Pages gleich).
+  // Nur falls das Wiki einmal woanders liegt: Adresse hier eintragen (mit / am Ende).
+  var LERNWIKI = "";
+  document.querySelectorAll("[data-wiki]").forEach(function (a) {
+    a.href = (LERNWIKI || "wiki/") + a.getAttribute("data-wiki");
+  });
+
+  // ---------- Start ----------
+  if (zustand.freigeschaltet) nachAudioZeigen(false);
+  tabelleFuellen(zustand.tabelle);
+  zeigeStatus();
+  route();
+})();
+</script>
+</body>
+</html>

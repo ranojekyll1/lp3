@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EAN-Verfahren – LernWiki</title>
+<style>
+  :root {
+    --text: #202122; --muted: #54595d; --link: #3366cc; --line: #a2a9b1; --line-hell: #eaecf0;
+    --flaeche: #f8f9fa; --rot: #d73333;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body { margin: 0; color: var(--text); background: #fff;
+    font-family: -apple-system, "Segoe UI", Roboto, Lato, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Kopfzeile */
+  .kopf { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 18px; }
+  .menue { width: 32px; height: 32px; display: grid; place-items: center; color: var(--text); }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .logo:hover { text-decoration: none; }
+  .wortmarke { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-size: 1.45rem; letter-spacing: .02em; line-height: 1; }
+  .wortmarke small { display: block; font-size: .58rem; letter-spacing: .04em; color: var(--muted); margin-top: 4px; }
+  .suche { flex: 1; max-width: 560px; display: flex; margin-left: 12px; }
+  .suche input { flex: 1; font: inherit; font-size: .95rem; padding: 7px 10px 7px 34px; border: 1px solid var(--line); border-right: 0;
+    border-radius: 2px 0 0 2px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%2354595d' stroke-width='2'/%3E%3Cpath d='M12.5 12.5 18 18' stroke='%2354595d' stroke-width='2'/%3E%3C/svg%3E") no-repeat 9px center; }
+  .suche button { font: inherit; font-size: .95rem; font-weight: 700; padding: 7px 14px; border: 1px solid var(--line); background: var(--flaeche);
+    color: var(--text); border-radius: 0 2px 2px 0; cursor: pointer; }
+  .werkzeuge { margin-left: auto; display: flex; gap: 18px; font-size: .88rem; }
+
+  /* Seitenaufbau */
+  .seite { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 190px 1fr; gap: 28px; }
+  nav.seitenleiste { padding-top: 26px; font-size: .88rem; }
+  nav.seitenleiste h3 { font-size: .8rem; font-weight: 700; color: var(--muted); margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line-hell); }
+  nav.seitenleiste h3:first-child { margin-top: 0; }
+  nav.seitenleiste ul { list-style: none; margin: 0; padding: 0; }
+  nav.seitenleiste li { padding: 4px 0; }
+
+  main { min-width: 0; padding-bottom: 40px; }
+  .titelzeile { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-top: 18px; }
+  h1 { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 2.1rem; line-height: 1.3; margin: 0 0 4px; }
+  .sprachen { margin-left: auto; margin-bottom: 8px; font-size: .88rem; font-weight: 700; color: var(--link); border: 1px solid var(--line); border-radius: 2px; padding: 5px 10px; white-space: nowrap; }
+
+  .reiter { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line-hell); font-size: .88rem; }
+  .reiter div { display: flex; gap: 2px; }
+  .reiter a { padding: 9px 9px 7px; border-bottom: 2px solid transparent; }
+  .reiter a.aktiv { color: var(--text); border-bottom-color: var(--text); }
+
+  .artikel { max-width: 980px; font-size: 1.1rem; line-height: 1.65; }
+  .herkunft { font-size: .85rem; color: var(--muted); margin: 10px 0 14px; }
+  .artikel p { margin: 0 0 .7em; }
+  h2 { font-family: "Linux Libertine", Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 1.55rem;
+    border-bottom: 1px solid var(--line); margin: 1.4em 0 .5em; padding-bottom: 2px; }
+  .artikel ul { margin: .3em 0 0 1.6em; padding: 0; }
+  .artikel li { margin-bottom: .15em; }
+  a.neu { color: var(--rot); }
+
+  figure.bild { margin: 1.2em auto 1.4em; width: fit-content; max-width: 100%; border: 1px solid #c8ccd1; background: var(--flaeche); padding: 4px; }
+  figure.bild img { display: block; width: 760px; max-width: 100%; height: auto; border: 1px solid #c8ccd1; background: #fff; }
+  figure.bild figcaption { font-size: .85rem; line-height: 1.45; padding: 6px 4px 3px; }
+
+  .hinweis { border: 1px solid var(--line); border-left: 4px solid #fc3; background: #fef6e7; padding: 10px 14px; margin: .2em 0 .9em; }
+
+  footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 30px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line-hell); }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) {
+    .seite { grid-template-columns: 1fr; }
+    nav.seitenleiste, .werkzeuge, .suche button, .sprachen { display: none; }
+    .kopf { gap: 10px; padding: 10px 12px; }
+    .seite { padding: 0 12px; }
+    .suche { min-width: 0; margin-left: 0; }
+    .suche input { min-width: 0; border-right: 1px solid var(--line); border-radius: 2px; }
+    .reiter { flex-wrap: wrap; }
+    h1 { font-size: 1.7rem; }
+  }
+
+  .hatnote { font-style: italic; color: var(--muted); font-size: .95rem; padding-left: 1.6em; margin: 0 0 .9em; }
+  .infobox { float: right; clear: right; width: 310px; margin: 4px 0 16px 24px; border: 1px solid var(--line); background: var(--flaeche); font-size: .9rem; line-height: 1.45; border-collapse: collapse; }
+  .infobox caption { font-weight: 700; font-size: 1.05rem; padding: 8px 6px; background: #eaecf0; border: 1px solid var(--line); border-bottom: 0; }
+  .infobox th, .infobox td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--line-hell); }
+  .infobox th { width: 38%; }
+  .inhalt { display: inline-block; border: 1px solid var(--line); background: var(--flaeche); padding: 8px 18px 10px; font-size: .92rem; margin: .4em 0 .6em; }
+  .inhalt b { display: block; text-align: center; margin-bottom: 4px; }
+  .inhalt ol { margin: 0; padding-left: 1.4em; }
+  table.wikitable { border-collapse: collapse; background: var(--flaeche); border: 1px solid var(--line); margin: .6em 0 1em; font-size: 1rem; }
+  table.wikitable th, table.wikitable td { border: 1px solid var(--line); padding: 5px 10px; }
+  table.wikitable th { background: #eaecf0; text-align: left; }
+  table.wikitable.mitte td, table.wikitable.mitte th { text-align: center; min-width: 2.4em; }
+  table.wikitable td.p { background: #fef6e7; font-weight: 700; }
+  .klein { font-size: .9rem; color: var(--muted); }
+  .artikel ol.schritte { margin: .3em 0 .8em 1.6em; padding: 0; }
+  .artikel ol.schritte li { margin-bottom: .35em; }
+  .ergebnis { font-size: 1.15rem; margin: .4em 0 .3em; }
+  .nummer { font-family: Consolas, "Courier New", monospace; font-size: 1.25rem; letter-spacing: .08em; background: #fef6e7; padding: 1px 8px; border-radius: 3px; }
+  .besonderheit { border: 1px solid var(--line); border-left: 4px solid var(--link); background: #eaf3ff; padding: 10px 14px; margin: 1em 0; }
+  code, pre.code { font-family: Consolas, "Courier New", monospace; }
+  code { background: var(--flaeche); border: 1px solid var(--line-hell); border-radius: 2px; padding: 0 4px; font-size: .92em; white-space: nowrap; }
+  pre.code { background: var(--flaeche); border: 1px solid var(--line-hell); padding: 12px 14px; font-size: .95rem; line-height: 1.45; overflow-x: auto; margin: .5em 0 .8em; }
+  .tipp { border: 1px solid var(--line); border-radius: 4px; margin: 0 0 14px; background: #fff; }
+  .tipp-kopf { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #eaecf0; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  .tipp-titel { font-weight: 700; }
+  .tipp-id { font-size: .9rem; color: var(--muted); }
+  .tipp-form { padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 1rem; }
+  .tipp-form input { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 2px; width: 12em; }
+  .tipp-form button { font: inherit; font-weight: 700; padding: 5px 14px; border: 1px solid var(--line); background: var(--flaeche); border-radius: 2px; cursor: pointer; }
+  .tipp-meldung { color: var(--rot); font-size: .95rem; }
+  .tipp.offen .tipp-form { display: none; }
+  .tipp-inhalt { padding: 10px 16px 6px; }
+  .artikel .tipp-inhalt ul { margin-top: 0; }
+  @media (max-width: 900px) { .infobox { float: none; width: 100%; margin: 0 0 16px; } }
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <a class="menue" href="#" aria-label="Hauptmenü">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h18" stroke="currentColor" stroke-width="2"/></svg>
+  </a>
+  <a class="logo" href="index.html" aria-label="LernWiki Hauptseite">
+    <!-- eigenes Logo: aufgeschlagenes Buch -->
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+      <circle cx="23" cy="23" r="21.5" fill="#f8f9fa" stroke="#a2a9b1"/>
+      <path d="M10 15c5-2 9-1 13 2v16c-4-3-8-4-13-2z" fill="#fff" stroke="#54595d" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M36 15c-5-2-9-1-13 2v16c4-3 8-4 13-2z" fill="#fff" stroke="#54595d" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M13 19.5c3-1 5.5-.6 7.5.6M13 23.5c3-1 5.5-.6 7.5.6M33 19.5c-3-1-5.5-.6-7.5.6M33 23.5c-3-1-5.5-.6-7.5.6" stroke="#a2a9b1" stroke-width="1.2" fill="none"/>
+    </svg>
+    <span class="wortmarke">LernWiki<small>Das freie Lernlexikon</small></span>
+  </a>
+  <form class="suche" onsubmit="return false" role="search">
+    <input type="search" placeholder="LernWiki durchsuchen" aria-label="LernWiki durchsuchen">
+    <button type="submit">Suchen</button>
+  </form>
+  <div class="werkzeuge">
+    <a href="#">Hilfe</a>
+    <a href="#">Mitmachen</a>
+  </div>
+</header>
+
+<div class="seite">
+  <nav class="seitenleiste" aria-label="Navigation">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index.html">Hauptseite</a></li>
+      <li><a href="#">Themenportale</a></li>
+      <li><a href="#">Zufälliger Artikel</a></li>
+    </ul>
+    <h3>Mitmachen</h3>
+    <ul>
+      <li><a href="#">Artikel verbessern</a></li>
+      <li><a href="#">Neuen Artikel anlegen</a></li>
+      <li><a href="#">Letzte Änderungen</a></li>
+    </ul>
+    <h3>Werkzeuge</h3>
+    <ul>
+      <li><a href="#">Links auf diese Seite</a></li>
+      <li><a href="#">Druckversion</a></li>
+      <li><a href="#">Artikel zitieren</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="titelzeile">
+      <h1>EAN-Verfahren</h1>
+      <a class="sprachen" href="#">4 Sprachen ▾</a>
+    </div>
+    <div class="reiter">
+      <div><a class="aktiv" href="#">Artikel</a><a href="#">Diskussion</a></div>
+      <div><a class="aktiv" href="#">Lesen</a><a href="#">Bearbeiten</a><a href="#">Versionsgeschichte</a></div>
+    </div>
+
+    <article class="artikel">
+      <div class="herkunft">aus LernWiki, dem freien Lernlexikon</div>
+      <p class="hatnote">Dieser Artikel beschreibt das Verfahren für eine 10-stellige Nummer aus 9 Nutzziffern und 1 Prüfziffer, wie sie z. B. als Kundennummer verwendet wird.</p>
+
+      <table class="infobox"><caption>EAN-Verfahren</caption>
+        <tr><th>Einsatz</th><td>Strichcode auf Produkten (EAN/GTIN), ISBN-13</td></tr>
+        <tr><th>Rechnet mit</th><td>Modulo 10</td></tr>
+        <tr><th>Gewichte</th><td>3 und 1 (von rechts vergeben)</td></tr>
+        <tr><th>Prüfziffer</th><td>eine Ziffer von 0 bis 9</td></tr>
+        <tr><th>Herausgeber</th><td>GS1</td></tr>
+      </table>
+
+      <p>Das <b>EAN-Verfahren</b> ist ein Prüfziffernverfahren, das bei der Europäischen Artikelnummer (EAN, heute GTIN) eingesetzt wird. Bekannt ist es vom <b>Strichcode im Supermarkt</b>: Die letzte Ziffer unter jedem Strichcode ist die Prüfziffer.</p>
+
+      <div class="inhalt"><b>Inhaltsverzeichnis</b><ol>
+        <li><a href="#herkunft">Anwendung und Herkunft</a></li>
+        <li><a href="#aufbau">Aufbau der Kundennummer</a></li>
+        <li><a href="#berechnen">Prüfziffer berechnen</a></li>
+        <li><a href="#beispiel">Beispiel</a></li>
+        <li><a href="#siehe">Siehe auch</a></li>
+      </ol></div>
+
+      <h2 id="herkunft">Anwendung und Herkunft</h2>
+      <p>Die Europäische Artikelnummer wurde 1977 eingeführt und baut auf dem US-amerikanischen UPC-Code auf. Heute heißt sie <i>Global Trade Item Number</i> (GTIN) und wird von der Organisation GS1 vergeben. An der Kasse liest der Scanner die Nummer ein und prüft mit der Prüfziffer, ob der Strichcode richtig erkannt wurde. Seit 2007 rechnet auch die 13-stellige ISBN auf Büchern mit diesem Verfahren.</p>
+
+      <h2 id="aufbau">Aufbau der Kundennummer</h2>
+      <table class="wikitable mitte"><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td class="p">P</td></tr></table>
+<p class="klein">N = Nutzziffer (9 Stellen), P = Prüfziffer (1 Stelle)</p>
+
+      <h2 id="berechnen">Prüfziffer berechnen</h2>
+      <ol class="schritte"><li>Multiplizieren Sie jede der 9 Nutzziffern mit ihrem Gewicht. Die Gewichte werden von rechts vergeben: Prüfziffer 1, davor 3, dann 1, 3, … Bei der 10-stelligen Kundennummer ergibt das von links gelesen: 3, 1, 3, 1, 3, 1, 3, 1, 3.</li><li>Addieren Sie alle Produkte zur Summe.</li><li>Prüfziffer = (10 − (Summe mod 10)) mod 10</li></ol>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td></tr></table>
+      <div class="besonderheit"><b>Besonderheit:</b> Die Gewichte werden immer von rechts vergeben. So rechnet GS1 bei allen Längen (GTIN-8 bis GTIN-14). Die Prüfziffer ist immer eine Ziffer von 0 bis 9.</div>
+
+      <h2 id="beispiel">Beispiel: Nutzziffern 315926048</h2>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td></tr><tr><th>Produkt</th><td>9</td><td>1</td><td>15</td><td>9</td><td>6</td><td>6</td><td>0</td><td>4</td><td>24</td></tr></table>
+      <p class="ergebnis">Summe = 74 → 74 mod 10 = 4 → (10 − 4) mod 10 = 6 → Prüfziffer <b>6</b></p>
+      <p><b>Kundennummer:</b> <span class="nummer">3159260486</span></p>
+
+      <h2 id="siehe">Siehe auch</h2>
+      <ul>
+        <li><a href="modulo11.html">Modulo-11-Verfahren</a></li>
+        <li><a href="luhn.html">Luhn-Verfahren</a></li>
+        <li><a href="index.html">Prüfsummen bei Kreditkarten</a></li>
+      </ul>
+    </article>
+  </main>
+</div>
+
+<footer>
+  <p>Diese Seite wurde zuletzt am 30. November 2026 um 21:14 Uhr bearbeitet.</p>
+  <p>Fiktive Unterrichtsseite für die Lehrprobe „Prüfziffernverfahren“ (LF11a). Kein Wikipedia-Artikel; Bank und Name auf der Karte sind frei erfunden.</p>
+</footer>
+
+<script>
+  // Links ohne Ziel bleiben im Unterricht folgenlos
+  document.querySelectorAll('a[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>
