@@ -1,6 +1,6 @@
 # GipfelGlück GmbH · Ticketsystem mit LernWiki (Ticket #2026-1163)
 
-Fiktive Webseite für die Lehrprobe „Zahlendreher in der Kundennummer“ (LF11a, IT12a).
+Fiktive Webseite für die Lehrprobe „Zahlendreher in der Kundennummer“ (LF11a, IT12a). Materialnummern: M1 Ticket, M2 LernWiki, M3 Kanban-Boards.
 Ticketsystem, Team-Boards und LernWiki liegen in **einem** Ordner, ohne externe Abhängigkeiten. Läuft offline im Browser (Doppelklick auf `index.html`) und auf GitHub Pages.
 
 ## Aufbau
@@ -13,7 +13,7 @@ Webseite/
 ├─ README.md, .nojekyll
 └─ wiki/
    ├─ index.html         LernWiki-Hauptartikel „Prüfziffer“ (Kreditkarte)
-   ├─ ean.html, modulo11.html, luhn.html   Verfahrensbeschreibungen (ersetzen M2a–c)
+   ├─ ean.html, modulo11.html, luhn.html   Verfahrensbeschreibungen
    └─ pruefziffer_kreditkarte.png
 ```
 
@@ -43,7 +43,7 @@ Links im Ticket: `kanban.html?team=ean1`, `ean2`, `mod1`, `mod2`, `luhn1`, `luhn
 - Beim Öffnen der Seite sind alle Karten eingeklappt.
 - Liegen alle vier Karten in „Done“, erscheint das Pop-up „Gratulation, Sie haben sich die Sprinteraufgaben freigeschaltet“. Danach erscheinen die Sprinteraufgaben gelb hervorgehoben, nacheinander: **Sprint 1** „Warum genau diese Ziffern?“ (nicht bei Modulo 11) → **Sprint 2** Komplexität (erst Big O abschätzen, dann mit `System.nanoTime()` messen; Teil 2 erscheint nach Teil 1) → **Sprint 3** Sprungvertauschungen (in einer Kopie des Projekts). Modulo-11-Gruppen haben nur zwei Sprinteraufgaben.
 - Die Lösungen der Sprinteraufgaben öffnen sich mit einem gemeinsamen Passwort (`var LOESUNGS_PASSWORT`).
-- Beide Passwörter stehen in `5_Lehrkraft/L_Passwortliste_TeamBoards.docx`.
+- Beide Passwörter stehen in `5_Lehrkraft/M9_Passwortliste_TeamBoards.docx`.
 - „Ergebnisse kopieren“ (oben rechts) legt alle Eingaben als Text in die Zwischenablage.
 - Oben rechts führt „LernWiki: …“ zur Verfahrensseite der Gruppe.
 
@@ -52,7 +52,7 @@ Die Eingaben werden pro Browser gespeichert. Jede Gruppe arbeitet deshalb an ein
 ## LernWiki (`wiki/`)
 
 - Hauptartikel „Prüfziffer“ mit Kreditkarten-Bild. Der Hinweis „Prüfverfahren erkennen unter Umständen nicht alle Zahlendreher.“ ist immer sichtbar. Ein Klick auf das Bild öffnet es in voller Größe.
-- Verfahrensseiten EAN, Modulo 11, Luhn: Inhalt der Verfahrensbeschreibung (M2a–c) und „Anwendung und Herkunft“. Die Java-Tipps und der Werkzeugkasten stehen auf den Team-Boards.
+- Verfahrensseiten EAN, Modulo 11, Luhn: Rechenweg mit Beispiel und „Anwendung und Herkunft“. Die Java-Tipps und der Werkzeugkasten stehen auf den Team-Boards.
 - Die Beispielnummer `5232 2702 5678 9015` auf dem Bild ist nach dem Luhn-Verfahren gültig (Prüfziffer 5); Bank und Karteninhaber sind frei erfunden.
 - Links in Suche, Seitenleiste und Reitern sind nur Dekoration.
 

@@ -200,7 +200,7 @@
 <p class="klein">N = Nutzziffer (9 Stellen), P = Prüfziffer (1 Stelle)</p>
 
       <h2 id="berechnen">Prüfziffer berechnen</h2>
-      <ol class="schritte"><li>Multiplizieren Sie die 9 Nutzziffern von links mit den Gewichten 10, 9, 8, 7, 6, 5, 4, 3, 2.</li><li>Addieren Sie alle Produkte zur Summe.</li><li>Prüfziffer = (11 − Summe mod 11) mod 11</li><li>Ergibt sich 10, wird als Prüfziffer das Zeichen X geschrieben.</li></ol>
+      <ol class="schritte"><li>Multiplizieren Sie die 9 Nutzziffern von links mit den Gewichten 10, 9, 8, 7, 6, 5, 4, 3, 2.</li><li>Addieren Sie alle Produkte zur Summe.</li><li>Prüfziffer = (11 − (Summe mod 11)) mod 11</li><li>Ergibt sich 10, wird als Prüfziffer das Zeichen X geschrieben.</li></ol>
       <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Gewicht</th><td>10</td><td>9</td><td>8</td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr></table>
       <div class="besonderheit"><b>Besonderheit:</b> Weil durch 11 geteilt wird, gibt es 11 mögliche Prüfziffern: 0 bis 9 und X. Das X ist nur an der letzten Stelle erlaubt.</div>
 

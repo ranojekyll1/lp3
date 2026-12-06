@@ -226,11 +226,11 @@
     },
     mod: {
       name: "Modulo-11-Verfahren", wiki: "modulo11.html", klasse: "Modulo11Verfahren", starter: "M4b", ordner: "M4b_Starter_Modulo11", unterticket: "MOD11",
-      rechnen: liste(["Gewichte von links: 10, 9, 8, 7, 6, 5, 4, 3, 2.", "Prüfziffer = (11 − Summe mod 11) mod 11.",
+      rechnen: liste(["Gewichte von links: 10, 9, 8, 7, 6, 5, 4, 3, 2.", "Prüfziffer = (11 − (Summe mod 11)) mod 11.",
                       "Ergibt sich 10, schreiben Sie als Prüfziffer X."]),
       tipp1: liste([c("summe = 0"), "Schleife über die 9 Nutzziffern (i = 0 bis 8), Gewicht = " + c("10 - i"),
-                    "Prüfziffer = " + c("(11 - summe % 11) % 11"), "Ist die Prüfziffer 10, " + c("'X'") + " zurückgeben, sonst " + c("(char) ('0' + pruefziffer)")]),
-      tipp2: LUECKE + code("public char berechnePruefziffer(String nutzziffern) {\n    int summe = 0;\n    for (int i = 0; i < 9; i++) {\n        int ziffer = nutzziffern.charAt(i) - '0';\n        summe = summe + ziffer * (____ - i);\n    }\n    int pruefziffer = (11 - summe % ____) % 11;\n    if (pruefziffer == ____) {\n        return '____';\n    }\n    return (char) ('0' + pruefziffer);\n}"),
+                    "Prüfziffer = " + c("(11 - (summe % 11)) % 11"), "Ist die Prüfziffer 10, " + c("'X'") + " zurückgeben, sonst " + c("(char) ('0' + pruefziffer)")]),
+      tipp2: LUECKE + code("public char berechnePruefziffer(String nutzziffern) {\n    int summe = 0;\n    for (int i = 0; i < 9; i++) {\n        int ziffer = nutzziffern.charAt(i) - '0';\n        summe = summe + ziffer * (____ - i);\n    }\n    int pruefziffer = (11 - (summe % ____)) % 11;\n    if (pruefziffer == ____) {\n        return '____';\n    }\n    return (char) ('0' + pruefziffer);\n}"),
       analyse: liste(["Zwei benachbarte Stellen haben die Gewichte w und w − 1 (z. B. 7 und 6).", "Vertauschen Sie die Ziffern a und b: Die Summe ändert sich um genau a − b.",
                       "a − b liegt zwischen −10 und 10, ist aber nie 0. Kann die neue Summe trotzdem durch 11 teilbar sein?"]),
       rolle: "<b>Diskussion „Modulo 11 oder Luhn?“:</b> Sie vertreten das Modulo-11-Verfahren – auch wenn Sie selbst anders denken: Es erkennt 100 % der Zahlendreher.",
@@ -262,7 +262,7 @@
                      "„Diese Zeile im Code entspricht im Rechenraster …“",
                      "„Unsere Messung zeigt: … Das bedeutet für Herrn Berchtold: …“"]);
 
-  // ---------- Lösungen der Sprinteraufgaben (M7) ----------
+  // ---------- Lösungen der Sprinteraufgaben ----------
   var LOES_C =
     "<b>EAN:</b>" +
     '<table class="loes"><tr><th>a</th><th>b</th><th>vorher</th><th>nachher</th><th>Änderung</th><th>erkannt?</th></tr>' +
@@ -314,7 +314,7 @@
         dod: ["In main() die beiden // vor teil2Messung() entfernt und Messung ausgeführt",
               "Beide Quoten eingetragen",
               "Eingetragen, was die nicht erkannten Zahlendreher gemeinsam haben",
-              "Geprüft, ob Ihr Verfahren die Fehllieferung (21 16 38 → 21 61 38) erkannt hätte"],
+              "Geprüft, ob Ihr Verfahren die Fehllieferung (21 16 38 → 21 61 38) erkannt hätte (Teil 3 in Messung)"],
         felder: [{ id: "qe", label: "Erkannte Einzelfehler (%)", klein: true }, { id: "qd", label: "Erkannte Zahlendreher (%)", klein: true },
                  { id: "muster", label: "Was haben die nicht erkannten Zahlendreher gemeinsam? Wenn alle Zahlendreher erkannt werden, tippen Sie: „Keine“", area: true },
                  { id: "liefer", label: "Hätte Ihr Verfahren die Fehllieferung erkannt?", select: ["", "ja", "nein"] }],
@@ -327,7 +327,7 @@
                 ["Satzbausteine für die Analyse (jederzeit)", SATZ3, { frei: true }]] },
       { id: "k4", nr: 4, ta: "TA4", titel: "Vorstellung vorbereiten",
         auftrag: "Bereiten Sie die Vorstellung Ihres Ergebnisses im Team-Meeting vor (höchstens 3 Minuten).",
-        dod: ["Algorithmus am Rechenraster erklären (höchstens 1 Minute)",
+        dod: ["Algorithmus am Rechenraster erklären (mobile Tafel, höchstens 1 Minute)",
               "Kern des Codes (berechnePruefziffer()) und Testlauf zeigen",
               "Quote und Analyse: Welche Dreher erkennt Ihr Verfahren nicht? Hätte es die Fehllieferung verhindert?",
               "Festgelegt, wer welchen Teil übernimmt"],
