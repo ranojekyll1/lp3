@@ -94,6 +94,10 @@
   .artikel ol.schritte { margin: .3em 0 .8em 1.6em; padding: 0; }
   .artikel ol.schritte li { margin-bottom: .35em; }
   .ergebnis { font-size: 1.15rem; margin: .4em 0 .3em; }
+  .artikel h3.schritt { font-size: 1.02rem; font-weight: 700; margin: 1.1em 0 .2em; color: var(--text); }
+  table.wikitable td.summe, table.wikitable th.summe { background: #eaf3ff; font-weight: 700; border-left: 3px solid var(--link); }
+  table.wikitable td.leer { background: transparent; border: 0; }
+  .pz { color: #C55A11; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .nummer { font-family: Consolas, "Courier New", monospace; font-size: 1.25rem; letter-spacing: .08em; background: #fef6e7; padding: 1px 8px; border-radius: 3px; }
   .besonderheit { border: 1px solid var(--line); border-left: 4px solid var(--link); background: #eaf3ff; padding: 10px 14px; margin: 1em 0; }
   code, pre.code { font-family: Consolas, "Courier New", monospace; }
@@ -175,40 +179,41 @@
       <div class="herkunft">aus LernWiki, dem freien Lernlexikon</div>
       <p class="hatnote">Dieser Artikel beschreibt das Verfahren für eine 10-stellige Nummer aus 9 Nutzziffern und 1 Prüfziffer, wie sie z. B. als Kundennummer verwendet wird.</p>
 
-      <table class="infobox"><caption>Luhn-Verfahren</caption>
-        <tr><th>Einsatz</th><td>Kreditkartennummern, IMEI von Mobiltelefonen</td></tr>
-        <tr><th>Rechnet mit</th><td>Modulo 10</td></tr>
-        <tr><th>Gewichte</th><td>×2 und ×1 (von rechts vergeben)</td></tr>
-        <tr><th>Prüfziffer</th><td>eine Ziffer von 0 bis 9</td></tr>
-        <tr><th>Erfinder</th><td>Hans Peter Luhn (IBM)</td></tr>
-      </table>
 
       <p>Das <b>Luhn-Verfahren</b> (auch Luhn-Algorithmus oder Modulo-10-Verfahren) ist ein Prüfziffernverfahren, bei dem jede zweite Ziffer verdoppelt wird. Bekannt ist es von den <b>Kreditkartennummern</b>.</p>
 
       <div class="inhalt"><b>Inhaltsverzeichnis</b><ol>
-        <li><a href="#herkunft">Anwendung und Herkunft</a></li>
         <li><a href="#aufbau">Aufbau der Kundennummer</a></li>
         <li><a href="#berechnen">Prüfziffer berechnen</a></li>
         <li><a href="#beispiel">Beispiel</a></li>
         <li><a href="#siehe">Siehe auch</a></li>
       </ol></div>
 
-      <h2 id="herkunft">Anwendung und Herkunft</h2>
-      <p>Das Verfahren ist nach dem deutschstämmigen IBM-Ingenieur Hans Peter Luhn benannt, der es in den 1950er-Jahren entwickelte; das Patent wurde 1960 erteilt. Heute prüft es unter anderem die Nummern von Kreditkarten und die IMEI, die Gerätenummer von Mobiltelefonen. Weil es frei verwendet werden darf und leicht zu rechnen ist, gehört es zu den verbreitetsten Prüfziffernverfahren.</p>
-
       <h2 id="aufbau">Aufbau der Kundennummer</h2>
       <table class="wikitable mitte"><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td class="p">P</td></tr></table>
 <p class="klein">N = Nutzziffer (9 Stellen), P = Prüfziffer (1 Stelle)</p>
 
       <h2 id="berechnen">Prüfziffer berechnen</h2>
-      <ol class="schritte"><li>Hängen Sie an die 9 Nutzziffern eine 0 als Platzhalter für die Prüfziffer an.</li><li>Gehen Sie von rechts nach links: Der Platzhalter wird nicht verdoppelt, die Ziffer links daneben wird verdoppelt, dann abwechselnd. Von links gelesen werden also die 1., 3., 5., 7. und 9. Stelle verdoppelt.</li><li>Ist ein verdoppelter Wert größer als 9, ziehen Sie 9 ab (aus 14 wird 5).</li><li>Addieren Sie alle Werte zur Summe.</li><li>Prüfziffer = (10 − (Summe mod 10)) mod 10</li></ol>
-      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>verdoppeln</th><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td><td>×1</td></tr></table>
-      <div class="besonderheit"><b>Besonderheit:</b> Gerechnet wird von rechts. Achten Sie darauf, dass beim Berechnen (mit Platzhalter) und beim Prüfen dieselben Stellen verdoppelt werden.</div>
+      <ol class="schritte"><li>Hängen Sie an die 9 Nutzziffern eine 0 als Platzhalter für die Prüfziffer an.</li><li>Vergeben Sie die Gewichte von rechts: Der Platzhalter bekommt das Gewicht 1, die Ziffer links daneben das Gewicht 2, dann abwechselnd. Von links gelesen haben also die 1., 3., 5., 7. und 9. Stelle das Gewicht 2.</li><li>Multiplizieren Sie jede Ziffer mit ihrem Gewicht.</li><li>Ist ein Produkt größer als 9, ziehen Sie 9 ab (aus 14 wird 5). Das Ergebnis heißt Wert.</li><li>Addieren Sie alle Werte zur Summe.</li><li>Prüfziffer = (10 − (Summe mod 10)) mod 10</li></ol>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Gewicht</th><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td></tr></table>
+      <div class="besonderheit"><b>Besonderheit:</b> Gerechnet wird von rechts. Achten Sie darauf, dass beim Berechnen (mit Platzhalter) und beim Prüfen dieselben Stellen das Gewicht 2 bekommen.</div>
 
-      <h2 id="beispiel">Beispiel: Nutzziffern 315926048</h2>
-      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr><tr><th>verdoppeln?</th><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td><td>×1</td><td>×2</td></tr><tr><th>Wert</th><td>6</td><td>1</td><td>1 (10−9)</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>7 (16−9)</td></tr></table>
-      <p class="ergebnis">Summe = 38 → 38 mod 10 = 8 → (10 − 8) mod 10 = 2 → Prüfziffer <b>2</b></p>
-      <p><b>Kundennummer:</b> <span class="nummer">3159260482</span></p>
+      <h2 id="beispiel">Beispiel: Kundennummer zu den Nutzziffern 315926048</h2>
+      <h3 class="schritt">Schritt 1: Nutzziffern notieren und Platzhalter 0 anhängen</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td>0</td></tr></table>
+      <h3 class="schritt">Schritt 2: Gewicht zu jeder Ziffer eintragen (von rechts: 1, 2, 1, 2, …)</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td>0</td></tr><tr><th>Gewicht</th><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td></tr></table>
+      <h3 class="schritt">Schritt 3: Produkt berechnen (Ziffer · Gewicht)</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td>0</td></tr><tr><th>Gewicht</th><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td></tr><tr><th>Produkt (Ziffer · Gewicht)</th><td>6</td><td>1</td><td>10</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>16</td><td>0</td></tr></table>
+      <h3 class="schritt">Schritt 4: Wert bilden (Produkt über 9: 9 abziehen)</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td>0</td></tr><tr><th>Gewicht</th><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td></tr><tr><th>Produkt (Ziffer · Gewicht)</th><td>6</td><td>1</td><td>10</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>16</td><td>0</td></tr><tr><th>Wert</th><td>6</td><td>1</td><td>1 (10−9)</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>7 (16−9)</td><td>0</td></tr></table>
+      <h3 class="schritt">Schritt 5: Summe der Werte berechnen</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th><th class="summe">Σ</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td>0</td><td class="summe"></td></tr><tr><th>Gewicht</th><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td class="summe"></td></tr><tr><th>Produkt (Ziffer · Gewicht)</th><td>6</td><td>1</td><td>10</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>16</td><td>0</td><td class="summe"></td></tr><tr><th>Wert</th><td>6</td><td>1</td><td>1 (10−9)</td><td>9</td><td>4</td><td>6</td><td>0</td><td>4</td><td>7 (16−9)</td><td>0</td><td class="summe">38</td></tr></table>
+      <p class="ergebnis">Σ = 6 + 1 + 1 + 9 + 4 + 6 + 0 + 4 + 7 + 0 = <b>38</b></p>
+      <h3 class="schritt">Schritt 6: Summe in die Formel einsetzen</h3>
+      <p class="ergebnis">Prüfziffer = (10 − (38 mod 10)) mod 10 = (10 − 8) mod 10 = 2 mod 10 = <b>2</b></p>
+      <h3 class="schritt">Schritt 7: Platzhalter durch die Prüfziffer ersetzen</h3>
+      <p><b>Kundennummer mit Prüfziffer:</b> <span class="nummer">315926048<span class="pz">2</span></span></p>
 
       <h2 id="siehe">Siehe auch</h2>
       <ul>

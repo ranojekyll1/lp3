@@ -94,6 +94,10 @@
   .artikel ol.schritte { margin: .3em 0 .8em 1.6em; padding: 0; }
   .artikel ol.schritte li { margin-bottom: .35em; }
   .ergebnis { font-size: 1.15rem; margin: .4em 0 .3em; }
+  .artikel h3.schritt { font-size: 1.02rem; font-weight: 700; margin: 1.1em 0 .2em; color: var(--text); }
+  table.wikitable td.summe, table.wikitable th.summe { background: #eaf3ff; font-weight: 700; border-left: 3px solid var(--link); }
+  table.wikitable td.leer { background: transparent; border: 0; }
+  .pz { color: #C55A11; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .nummer { font-family: Consolas, "Courier New", monospace; font-size: 1.25rem; letter-spacing: .08em; background: #fef6e7; padding: 1px 8px; border-radius: 3px; }
   .besonderheit { border: 1px solid var(--line); border-left: 4px solid var(--link); background: #eaf3ff; padding: 10px 14px; margin: 1em 0; }
   code, pre.code { font-family: Consolas, "Courier New", monospace; }
@@ -175,26 +179,15 @@
       <div class="herkunft">aus LernWiki, dem freien Lernlexikon</div>
       <p class="hatnote">Dieser Artikel beschreibt das Verfahren für eine 10-stellige Nummer aus 9 Nutzziffern und 1 Prüfziffer, wie sie z. B. als Kundennummer verwendet wird.</p>
 
-      <table class="infobox"><caption>EAN-Verfahren</caption>
-        <tr><th>Einsatz</th><td>Strichcode auf Produkten (EAN/GTIN), ISBN-13</td></tr>
-        <tr><th>Rechnet mit</th><td>Modulo 10</td></tr>
-        <tr><th>Gewichte</th><td>3 und 1 (von rechts vergeben)</td></tr>
-        <tr><th>Prüfziffer</th><td>eine Ziffer von 0 bis 9</td></tr>
-        <tr><th>Herausgeber</th><td>GS1</td></tr>
-      </table>
 
       <p>Das <b>EAN-Verfahren</b> ist ein Prüfziffernverfahren, das bei der Europäischen Artikelnummer (EAN, heute GTIN) eingesetzt wird. Bekannt ist es vom <b>Strichcode im Supermarkt</b>: Die letzte Ziffer unter jedem Strichcode ist die Prüfziffer.</p>
 
       <div class="inhalt"><b>Inhaltsverzeichnis</b><ol>
-        <li><a href="#herkunft">Anwendung und Herkunft</a></li>
         <li><a href="#aufbau">Aufbau der Kundennummer</a></li>
         <li><a href="#berechnen">Prüfziffer berechnen</a></li>
         <li><a href="#beispiel">Beispiel</a></li>
         <li><a href="#siehe">Siehe auch</a></li>
       </ol></div>
-
-      <h2 id="herkunft">Anwendung und Herkunft</h2>
-      <p>Die Europäische Artikelnummer wurde 1977 eingeführt und baut auf dem US-amerikanischen UPC-Code auf. Heute heißt sie <i>Global Trade Item Number</i> (GTIN) und wird von der Organisation GS1 vergeben. An der Kasse liest der Scanner die Nummer ein und prüft mit der Prüfziffer, ob der Strichcode richtig erkannt wurde. Seit 2007 rechnet auch die 13-stellige ISBN auf Büchern mit diesem Verfahren.</p>
 
       <h2 id="aufbau">Aufbau der Kundennummer</h2>
       <table class="wikitable mitte"><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td>N</td><td class="p">P</td></tr></table>
@@ -205,10 +198,20 @@
       <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10 (P)</th></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td></tr></table>
       <div class="besonderheit"><b>Besonderheit:</b> Die Gewichte werden immer von rechts vergeben. So rechnet GS1 bei allen Längen (GTIN-8 bis GTIN-14). Die Prüfziffer ist immer eine Ziffer von 0 bis 9.</div>
 
-      <h2 id="beispiel">Beispiel: Nutzziffern 315926048</h2>
-      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td></tr><tr><th>Produkt</th><td>9</td><td>1</td><td>15</td><td>9</td><td>6</td><td>6</td><td>0</td><td>4</td><td>24</td></tr></table>
-      <p class="ergebnis">Summe = 74 → 74 mod 10 = 4 → (10 − 4) mod 10 = 6 → Prüfziffer <b>6</b></p>
-      <p><b>Kundennummer:</b> <span class="nummer">3159260486</span></p>
+      <h2 id="beispiel">Beispiel: Kundennummer zu den Nutzziffern 315926048</h2>
+      <h3 class="schritt">Schritt 1: Nutzziffern notieren</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr></table>
+      <h3 class="schritt">Schritt 2: Gewicht zu jeder Ziffer eintragen (von rechts: 3, 1, 3, …)</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td></tr></table>
+      <h3 class="schritt">Schritt 3: Produkt berechnen (Ziffer · Gewicht)</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td></tr><tr><th>Produkt (Ziffer · Gewicht)</th><td>9</td><td>1</td><td>15</td><td>9</td><td>6</td><td>6</td><td>0</td><td>4</td><td>24</td></tr></table>
+      <h3 class="schritt">Schritt 4: Summe der Produkte berechnen</h3>
+      <table class="wikitable mitte"><tr><th>Stelle</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th class="summe">Σ</th></tr><tr><th>Ziffer</th><td>3</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td><td>0</td><td>4</td><td>8</td><td class="summe"></td></tr><tr><th>Gewicht</th><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td>1</td><td>3</td><td class="summe"></td></tr><tr><th>Produkt (Ziffer · Gewicht)</th><td>9</td><td>1</td><td>15</td><td>9</td><td>6</td><td>6</td><td>0</td><td>4</td><td>24</td><td class="summe">74</td></tr></table>
+      <p class="ergebnis">Σ = 9 + 1 + 15 + 9 + 6 + 6 + 0 + 4 + 24 = <b>74</b></p>
+      <h3 class="schritt">Schritt 5: Summe in die Formel einsetzen</h3>
+      <p class="ergebnis">Prüfziffer = (10 − (74 mod 10)) mod 10 = (10 − 4) mod 10 = 6 mod 10 = <b>6</b></p>
+      <h3 class="schritt">Schritt 6: Prüfziffer anhängen</h3>
+      <p><b>Kundennummer mit Prüfziffer:</b> <span class="nummer">315926048<span class="pz">6</span></span></p>
 
       <h2 id="siehe">Siehe auch</h2>
       <ul>
