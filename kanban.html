@@ -83,17 +83,12 @@
   .tipp form input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 11em; }
   .tipp form button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
   .tipp .meldung { color: #B3261E; font-size: 13px; }
-  .tippzaehler { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 10px; padding: 1px 8px; margin-top: 4px; background: #EEF1F5; color: var(--muted); }
-  .tippzaehler.an { background: var(--orange-bg); color: var(--orange); border: 1px solid #EBC7A8; }
   pre.code { background: #F3F5F8; border: 1px solid var(--line-hell); border-radius: 4px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.4; overflow-x: auto; margin: 6px 0; }
   code { font-family: Consolas, "Courier New", monospace; background: #F3F5F8; border-radius: 3px; padding: 0 3px; font-size: .95em; }
   table.loes { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
   table.loes th, table.loes td { border: 1px solid var(--line); padding: 3px 7px; text-align: center; }
   table.loes th { background: #EEF2F8; }
 
-  .review { margin: 10px 0 4px; padding: 10px; border: 1px dashed var(--orange); border-radius: 8px; background: var(--orange-bg); font-size: 14px; }
-  .review button { font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 6px; padding: 7px 12px; background: var(--orange); color: #fff; cursor: pointer; margin-top: 6px; }
-  .review.ok { border-style: solid; border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 600; }
 
   .loesung { margin-top: 8px; border-top: 1px solid var(--line-hell); padding-top: 8px; }
   .loesung form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
@@ -296,7 +291,6 @@
         auftrag: "Machen Sie sich mit dem " + D.name + " vertraut und rechnen Sie es von Hand durch.",
         dod: ["LernWiki-Seite „" + D.name + "“ gelesen",
               "Prüfziffer von A = 123456789 am Rechenraster an der Tafel berechnet",
-              "Testtabelle ausgefüllt",
               "Ergebnis bei der Lehrkraft geprüft"],
         tabelle: "hand",
         tipps: [["Tipp: So rechnet das Verfahren", D.rechnen],
@@ -305,9 +299,8 @@
         auftrag: "Setzen Sie das Verfahren im Starterprojekt " + D.starter + " um und testen Sie es mit Ihrer Testtabelle.",
         dod: ["In " + D.klasse + " die Methode berechnePruefziffer() programmiert (istGueltig() ist vorgegeben)",
               "In Teil 1 der Klasse Messung Ihre drei Prüfziffern eingetragen (// entfernen, ? ersetzen)",
-              "Testlauf zeigt in allen drei Zeilen OK",
-              "Java-Prüfziffern in die Spalte „Ist Java“ eingetragen"],
-        tabelle: "java", review: true,
+              "Testlauf zeigt in allen drei Zeilen OK"],
+        tabelle: "java",
         tipps: [["Werkzeugkasten Java: Ziffern in Zeichenketten (jederzeit)", WERKZEUG, { frei: true }], ["Tipp 0: Mit Ziffern rechnen – Beispiel Quersumme", TIPP0], ["Tipp 1: Der Rechenweg in Java-Schritten", D.tipp1], ["Tipp 2: Code-Lückentext", D.tipp2, { pw: true }]] },
       { id: "k3", nr: 3, ta: "TA3", titel: "Fehlererkennung messen", sperreNach: "k2",
         auftrag: "Finden Sie heraus, wie zuverlässig Ihr Verfahren Tippfehler und Zahlendreher erkennt.",
@@ -395,7 +388,7 @@
   $("unterticket").textContent = "Unter-Ticket #2026-1163-" + team.name;
   $("link-wiki").href = wikiHref(D.wiki); $("link-wiki").textContent = "LernWiki: " + D.name;
 
-  function leer() { return { spalte: {}, haken: {}, felder: {}, review: false, sprint: 0, popup: false, loesung: {}, zu: {}, tipps: {} }; }
+  function leer() { return { spalte: {}, haken: {}, felder: {}, sprint: 0, popup: false, loesung: {}, zu: {}, tipps: {} }; }
   var Z;
   try { Z = Object.assign(leer(), JSON.parse(localStorage.getItem(SCHLUESSEL)) || {}); } catch (e) { Z = leer(); }
   Z.zu = {}; ALLE.forEach(function (k) { Z.zu[k.id] = true; });   // beim Öffnen der Seite sind alle Karten eingeklappt
@@ -406,9 +399,6 @@
     if (s <= 0) return true;
     return st.some(function (x, j) { return x === s - 1 && Z.tipps[k.id + "_t" + j]; });
   }
-  function zaehlt(t) { return !(t[2] && t[2].frei); }   // Satzbausteine zählen nicht als Hilfe
-  function tippAnzahl(k) { return (k.tipps || []).filter(zaehlt).length; }
-  function genutztZahl(k) { return (k.tipps || []).filter(function (t, i) { return zaehlt(t) && Z.tipps[k.id + "_t" + i]; }).length; }
   function speichern() { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(Z)); } catch (e) {} }
   function spalte(id) { return Z.spalte[id] || "todo"; }
   function sichtbar(k) {
@@ -424,12 +414,10 @@
     (k.felder || []).forEach(function (x) { if (!String(Z.felder[k.id + "_" + x.id] || "").trim()) f.push("Feld"); });
     if (k.tabelle === "hand") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_neu" + n] || "").trim()) f.push("Feld"); if (n !== "1" && !(Z.felder["t_erk" + n] || "")) f.push("Feld"); });
     if (k.tabelle === "java") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_java" + n] || "").trim()) f.push("Feld"); });
-    if (k.review && !Z.review) f.push("Review");
     var h = f.filter(function (x) { return x === "Haken"; }).length, fe = f.filter(function (x) { return x === "Feld"; }).length;
     var t = [];
     if (h) t.push(h + " DoD-Punkt" + (h > 1 ? "e" : ""));
     if (fe) t.push(fe + " Feld" + (fe > 1 ? "er" : ""));
-    if (f.indexOf("Review") >= 0) t.push("Review");
     return t;
   }
 
@@ -483,9 +471,9 @@
     var h = '<article class="' + cls + '" data-id="' + k.id + '" draggable="' + (!sperre) + '">';
     h += '<div class="kopf"><span class="nr">' + (fertig ? "✓" : k.nr) + "</span><div><h3>" +
          (k.sprint ? '<span class="label sp">Sprint</span>' : '<span class="label ta">' + k.ta + "</span>") + k.titel + '</h3><p class="auftrag">' + k.auftrag + "</p>" +
-         (k.tipps && k.tipps.length ? '<span class="tippzaehler' + (genutztZahl(k) ? " an" : "") + '">Tipps genutzt: ' + genutztZahl(k) + " von " + tippAnzahl(k) + "</span>" : "") + "</div>" +
+         "</div>" +
          '<button class="auf" type="button" data-auf="' + k.id + '">' + (zu ? "Details ▾" : "einklappen ▴") + "</button></div>";
-    h += '<div class="sperre">Gesperrt: erst wenn Karte 2 nach dem Review in „Done“ liegt.</div>';
+    h += '<div class="sperre">Gesperrt: erst wenn Karte 2 in „Done“ liegt.</div>';
     h += '<div class="inhalt">';
     if (k.dod) h += '<div class="abschnitt">Definition of Done</div><div class="dod">' + k.dod.map(function (t, i) {
       var key = k.id + "_" + i; return '<label><input type="checkbox" data-haken="' + key + '"' + (Z.haken[key] ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>";
@@ -494,8 +482,6 @@
     if (k.info) h += '<div class="hinweis">' + k.info + "</div>";
     if (k.rolle) h += '<div class="hinweis rolle">' + k.rolle + "</div>";
     if (k.felder) h += '<div class="abschnitt">Ergebnisse</div>' + k.felder.map(function (x) { return feldHtml(k, x); }).join("");
-    if (k.review) h += Z.review ? '<div class="review ok">✓ Review durch die Lehrkraft bestanden</div>'
-                               : '<div class="review">Zeigt der Testlauf 3 × OK, holen Sie die Lehrkraft zum Review. Erst danach kann die Karte nach „Done“.<br><button type="button" data-review>Review bestanden (Lehrkraft)</button></div>';
     if (k.tipps && k.tipps.length) h += '<div class="abschnitt">Tipps – der Reihe nach, öffnen Sie nur, was Sie brauchen</div>' + k.tipps.map(function (t, i) { return tippHtml(k, t, i); }).join("");
     if (k.loesung) {
       var offen = Z.loesung[k.id];
@@ -556,7 +542,6 @@
     if (t.dataset.done) verschieben(t.dataset.done, "done");
     if (t.dataset.zurueck) verschieben(t.dataset.zurueck, "todo");
     if (t.dataset.auf) { var id = t.dataset.auf, art = t.closest(".karte"); Z.zu[id] = !art.classList.contains("zu"); speichern(); zeichnen(); }
-    if (t.hasAttribute("data-review")) { Z.review = true; speichern(); zeichnen(); }
     if (t.dataset.tipp) {
       var key = t.dataset.tipp, kid = key.split("_t")[0], idx = +key.split("_t")[1];
       var kk = ALLE.filter(function (x) { return x.id === kid; })[0];
@@ -615,12 +600,10 @@
     z.push("  1 A 123456789: " + (F.t_neu1 || "-") + " / - / - / " + (F.t_java1 || "-"));
     z.push("  2 Einzelfehler 123456739: " + (F.t_neu2 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk2 || "-") + " / " + (F.t_java2 || "-"));
     z.push("  3 Zahlendreher 124356789: " + (F.t_neu3 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk3 || "-") + " / " + (F.t_java3 || "-"));
-    z.push("Review: " + (Z.review ? "bestanden" : "offen"));
     z.push("Erkannte Einzelfehler: " + (F.k3_qe || "-") + " %  ·  Erkannte Zahlendreher: " + (F.k3_qd || "-") + " %");
     z.push("Fehllieferung erkannt: " + (F.k3_liefer || "-"));
     z.push("Nicht erkannte Dreher: " + (F.k3_muster || "-"));
     z.push("Präsentation: " + (F.k4_wer || "-"));
-    z.push("Genutzte Tipps: " + ALLE.filter(sichtbar).map(function (k) { return (k.ta || "Sprint " + k.nr) + " " + genutztZahl(k) + "/" + tippAnzahl(k); }).join(", "));
     SPRINT.filter(sichtbar).forEach(function (k) {
       z.push("Sprint " + k.nr + " (" + k.titel + "): " + k.felder.map(function (f) { return F[k.id + "_" + f.id] || "-"; }).join(" | "));
     });
