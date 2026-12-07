@@ -235,11 +235,11 @@
       name: "Luhn-Verfahren", wiki: "luhn.html", klasse: "LuhnVerfahren", starter: "M4c", ordner: "M4c_Starter_Luhn", unterticket: "LUHN",
       rechnen: liste(["Von rechts: Die Prüfziffer wird nicht verdoppelt, die Ziffer direkt davor (Stelle 9) wird verdoppelt, dann abwechselnd. Von links gelesen werden die Stellen 1, 3, 5, 7 und 9 verdoppelt.",
                       "Verdoppelter Wert über 9: 9 abziehen. Alle Werte addieren. Prüfziffer = (10 − (Summe mod 10)) mod 10."]),
-      tipp1: liste(["Tipp: Schreiben Sie eine Hilfsmethode " + c("luhnSumme(String ziffern)") + ", die " + c("berechnePruefziffer()") + " nutzt.",
-                    "Schleife von rechts: " + c("for (int i = ziffern.length() - 1; i >= 0; i--)"),
-                    c("boolean verdoppeln") + " beginnt mit " + c("true") + " (Stelle 9 wird verdoppelt) und wird nach jeder Ziffer umgeschaltet: " + c("verdoppeln = !verdoppeln"),
-                    "verdoppelte Werte größer als 9: 9 abziehen", c("berechnePruefziffer()") + ": " + c("luhnSumme(nutzziffern)") + ", dann " + c("(10 - (summe % 10)) % 10")]),
-      tipp2: LUECKE + code("private int luhnSumme(String ziffern) {\n    int summe = 0;\n    boolean verdoppeln = ____;          // Stelle 9 (ganz rechts): verdoppeln\n    for (int i = ziffern.length() - 1; i >= ____; i--) {\n        int ziffer = ziffern.charAt(i) - '0';\n        if (verdoppeln) {\n            ziffer = ziffer * ____;\n            if (ziffer > 9) {\n                ziffer = ziffer - ____;\n            }\n        }\n        summe = summe + ziffer;\n        verdoppeln = ____;\n    }\n    return summe;\n}\n\npublic char berechnePruefziffer(String nutzziffern) {\n    int summe = luhnSumme(nutzziffern);\n    int pruefziffer = (10 - (summe % ____)) % 10;\n    return (char) ('0' + pruefziffer);\n}"),
+      tipp1: liste([c("summe = 0"), "Schleife über die 9 Nutzziffern (i = 0 bis 8)", "Ziffer als Zahl: " + c("nutzziffern.charAt(i) - '0'"),
+                    "gerader Index (" + c("i % 2 == 0") + "): Gewicht 2, sonst Gewicht 1 – so wird von links gelesen jede zweite Ziffer verdoppelt (Stelle 1, 3, 5, 7, 9)",
+                    "Wert = Ziffer × Gewicht; ist der Wert größer als 9: 9 abziehen; dann zur Summe addieren",
+                    "Prüfziffer = " + c("(10 - (summe % 10)) % 10") + ", als Zeichen: " + c("(char) ('0' + pruefziffer)")]),
+      tipp2: LUECKE + code("public char berechnePruefziffer(String nutzziffern) {\n    int summe = 0;\n    for (int i = 0; i < ____; i++) {\n        int ziffer = nutzziffern.charAt(i) - '0';\n        int gewicht;\n        if (i % 2 == ____) {\n            gewicht = 2;\n        } else {\n            gewicht = 1;\n        }\n        int wert = ziffer * gewicht;\n        if (wert > ____) {\n            wert = wert - 9;\n        }\n        summe = summe + wert;\n    }\n    int pruefziffer = (10 - (summe % ____)) % 10;\n    return (char) ('0' + pruefziffer);\n}"),
       analyse: liste(["Von zwei benachbarten Stellen wird genau eine verdoppelt (über 9: −9).", "Rechnen Sie für das Paar 0 und 9 beide Reihenfolgen aus: 0 verdoppelt + 9 und 9 verdoppelt (−9) + 0.",
                       "Rechnen Sie dasselbe für 1 und 6. Was ist der Unterschied?"]),
       rolle: "<b>Diskussion „Modulo 11 oder Luhn?“:</b> Sie vertreten das Luhn-Verfahren – auch wenn Sie selbst anders denken: Es kommt mit reinen Ziffern aus.",
@@ -290,16 +290,16 @@
       { id: "k1", nr: 1, ta: "TA1", titel: "Verfahren verstehen",
         auftrag: "Machen Sie sich mit dem " + D.name + " vertraut und rechnen Sie es von Hand durch.",
         dod: ["LernWiki-Seite „" + D.name + "“ gelesen",
-              "Prüfziffer von A = 123456789 am Rechenraster an der Tafel berechnet",
+              "Prüfziffern von A und vom Zahlendreher am Rechenraster an der Tafel berechnet",
               "Ergebnis bei der Lehrkraft geprüft"],
         tabelle: "hand",
         tipps: [["Tipp: So rechnet das Verfahren", D.rechnen],
-                ["Tipp: Warum Zeile 2 und 3?", "<p>Zeile 2 ist A mit einem Tippfehler, Zeile 3 ist A mit einem Zahlendreher. Berechnen Sie die Prüfziffer für diese Nutzziffern neu. Passt sie nicht mehr zur Prüfziffer von A, hat das Verfahren den Fehler erkannt.</p>"]] },
+                ["Tipp: Zeile 2 schnell berechnen", "<p>Zeile 2 ist A mit einem Zahlendreher: Die 3. und 4. Stelle sind vertauscht. Sie müssen nicht alles neu berechnen – <b>nur die geänderten Werte</b>: Berechnen Sie die Produkte der beiden vertauschten Stellen neu, ziehen Sie die alten Produkte von der Summe von A ab und addieren Sie die neuen. Passt die neue Prüfziffer nicht mehr zur Prüfziffer von A, hat das Verfahren den Zahlendreher erkannt.</p>"]] },
       { id: "k2", nr: 2, ta: "TA2", titel: "Verfahren umsetzen und testen",
         auftrag: "Setzen Sie das Verfahren im Starterprojekt " + D.starter + " um und testen Sie es mit Ihrer Testtabelle.",
         dod: ["In " + D.klasse + " die Methode berechnePruefziffer() programmiert (istGueltig() ist vorgegeben)",
-              "In Teil 1 der Klasse Messung Ihre drei Prüfziffern eingetragen (// entfernen, ? ersetzen)",
-              "Testlauf zeigt in allen drei Zeilen OK"],
+              "In Teil 1 der Klasse Messung Ihre beiden Prüfziffern eingetragen (// entfernen, ? ersetzen)",
+              "Testlauf zeigt in beiden Zeilen OK"],
         tabelle: "java",
         tipps: [["Werkzeugkasten Java: Ziffern in Zeichenketten (jederzeit)", WERKZEUG, { frei: true }], ["Tipp 0: Mit Ziffern rechnen – Beispiel Quersumme", TIPP0], ["Tipp 1: Der Rechenweg in Java-Schritten", D.tipp1], ["Tipp 2: Code-Lückentext", D.tipp2, { pw: true }]] },
       { id: "k3", nr: 3, ta: "TA3", titel: "Fehlererkennung messen", sperreNach: "k2",
@@ -412,8 +412,8 @@
     var f = [];
     (k.dod || []).forEach(function (_, i) { if (!Z.haken[k.id + "_" + i]) f.push("Haken"); });
     (k.felder || []).forEach(function (x) { if (!String(Z.felder[k.id + "_" + x.id] || "").trim()) f.push("Feld"); });
-    if (k.tabelle === "hand") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_neu" + n] || "").trim()) f.push("Feld"); if (n !== "1" && !(Z.felder["t_erk" + n] || "")) f.push("Feld"); });
-    if (k.tabelle === "java") ["1", "2", "3"].forEach(function (n) { if (!(Z.felder["t_java" + n] || "").trim()) f.push("Feld"); });
+    if (k.tabelle === "hand") ["1", "2"].forEach(function (n) { if (!(Z.felder["t_neu" + n] || "").trim()) f.push("Feld"); if (n !== "1" && !(Z.felder["t_erk" + n] || "")) f.push("Feld"); });
+    if (k.tabelle === "java") ["1", "2"].forEach(function (n) { if (!(Z.felder["t_java" + n] || "").trim()) f.push("Feld"); });
     var h = f.filter(function (x) { return x === "Haken"; }).length, fe = f.filter(function (x) { return x === "Feld"; }).length;
     var t = [];
     if (h) t.push(h + " DoD-Punkt" + (h > 1 ? "e" : ""));
@@ -432,7 +432,7 @@
     return '<label class="feld' + (x.klein ? " klein" : "") + '"' + nach + '><span>' + x.label + "</span>" + inner + "</label>";
   }
   function tabelleHtml(art) {
-    var zeilen = [["1", "A", "123456789"], ["2", "A mit Einzelfehler (8. Stelle: 8 → 3)", "123456739"], ["3", "A mit Zahlendreher (3. und 4. Stelle)", "124356789"]];
+    var zeilen = [["1", "A", "123456789"], ["2", "A mit Zahlendreher (3. und 4. Stelle)", "124356789"]];
     var vonA = esc(Z.felder.t_neu1 || "");
     var h = '<div class="abschnitt">Testtabelle</div><table class="tt"><tr><th>Nr.</th><th>Beschreibung</th><th>Nutzziffern</th>';
     if (art === "hand") h += "<th>Prüfziffer neu</th><th>Prüfziffer von A</th><th>Fehler erkannt?</th></tr>";
@@ -598,8 +598,7 @@
     z.push("Team " + team.name + " · " + D.name + " · Ticket #2026-1163");
     z.push("Testtabelle (neu / von A / erkannt / Java):");
     z.push("  1 A 123456789: " + (F.t_neu1 || "-") + " / - / - / " + (F.t_java1 || "-"));
-    z.push("  2 Einzelfehler 123456739: " + (F.t_neu2 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk2 || "-") + " / " + (F.t_java2 || "-"));
-    z.push("  3 Zahlendreher 124356789: " + (F.t_neu3 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk3 || "-") + " / " + (F.t_java3 || "-"));
+    z.push("  2 Zahlendreher 124356789: " + (F.t_neu2 || "-") + " / " + (F.t_neu1 || "-") + " / " + (F.t_erk2 || "-") + " / " + (F.t_java2 || "-"));
     z.push("Erkannte Einzelfehler: " + (F.k3_qe || "-") + " %  ·  Erkannte Zahlendreher: " + (F.k3_qd || "-") + " %");
     z.push("Fehllieferung erkannt: " + (F.k3_liefer || "-"));
     z.push("Nicht erkannte Dreher: " + (F.k3_muster || "-"));
